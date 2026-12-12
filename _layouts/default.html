@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+  {% assign course_page = false %}
+  {% if page.collection == 'finance' or page.finance_index %}{% assign course_page = true %}{% endif %}
   {% include head.html %}
-  <body>
+  <body{% if course_page %} class="finance-page"{% endif %}>
     <a class="skip-link" href="#main">跳到正文</a>
     <header class="mobile-topbar">
       <a class="mobile-brand topbar-brand" href="{{ '/' | relative_url }}">{{ site.name }}</a>
@@ -32,7 +34,7 @@
       <button id="sidebar-toggle" class="icon-button" type="button" aria-label="进入专注模式" title="进入专注模式" aria-expanded="true" aria-controls="site-sidebar">{% include icons.html name='panel' %}</button>
     </div>
 
-    {% include analytics.html %}
+    {% unless course_page %}{% include analytics.html %}{% endunless %}
     <script src="{{ '/js/theme-switcher.js' | relative_url }}" defer></script>
     <script src="{{ '/js/layout.js' | relative_url }}" defer></script>
     <script src="{{ '/js/search.js' | relative_url }}" defer></script>
@@ -43,6 +45,10 @@
       <script src="{{ '/js/toc.js' | relative_url }}" defer></script>
       <script src="{{ '/js/giscus.js' | relative_url }}" defer></script>
     {% endif %}
-    <script src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" defer></script>
+    {% if course_page %}
+      {% if page.widget == 'gap' %}<script src="{{ '/js/finance-gap.js' | relative_url }}" defer></script>{% endif %}
+    {% else %}
+      <script src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" defer></script>
+    {% endif %}
   </body>
 </html>

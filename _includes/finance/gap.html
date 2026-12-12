@@ -1,0 +1,37 @@
+<section id="sheet" data-gap aria-labelledby="gap-title">
+  <small>动手练习　/　新元 SGD</small>
+  <h2 id="gap-title">双目标缺口表</h2>
+  <p>每月的 400 元，如果是停工就没有的兼职报酬，结果会差多少？先猜一猜，再切换到假设 B。</p>
+  <noscript>计算器需要 JavaScript。也可按上方四步手算：假设 A 每年需另筹 21,600 和 31,800 新元。</noscript>
+  <div class="gap-controls" hidden>
+    <div class="fc-actions">
+      <button type="button" data-load="a">假设 A · 继续给付</button>
+      <button type="button" data-load="b">假设 B · 兼职停止</button>
+      <button type="button" data-load="clear">清空</button>
+    </div>
+    <div class="grid fields">
+      <label>每月必要开销（不含年度账单）<input id="basic" type="text" inputmode="decimal" autocomplete="off" value="2050"></label>
+      <label>另付的年度必要费用<input id="annual" type="text" inputmode="decimal" autocomplete="off" value="1800"></label>
+      <label>理想档每月额外预算<input id="extra" type="text" inputmode="decimal" autocomplete="off" value="850"></label>
+      <label>停工后稳定月净收入<input id="income" type="text" inputmode="decimal" autocomplete="off" value="400"></label>
+    </div>
+    <label class="fc-years">希望几年后开始？（选填）<input id="horizon" type="text" autocomplete="off" inputmode="numeric" placeholder="年数"></label>
+    <p class="fc-dim">目标年限只作标记，不改变今天的收支。金额仅在此页计算，不上传、不保存。</p>
+    <p id="gap-alert" role="status" hidden></p>
+    <div id="gap-results" aria-live="polite" aria-atomic="true">
+      <div class="grid">
+        {% assign options = 'base,plus' | split: ',' %}
+        {% for option in options %}
+          <div class="gap-card">
+            <span>{% if option == 'base' %}基本档{% else %}理想档{% endif %} · 每年缺口</span>
+            <strong id="annual-{{ option }}"></strong>
+            <div class="fc-track" aria-hidden="true"><div id="bar-{{ option }}"></div></div>
+            <span id="monthly-{{ option }}"></span>
+          </div>
+        {% endfor %}
+      </div>
+      <p id="gap-compare"></p>
+    </div>
+    <p class="fc-dim">缺口最低为 0，超出预算的部分另记为结余。月均值四舍五入至分，全年金额按原始数字计算。</p>
+  </div>
+</section>

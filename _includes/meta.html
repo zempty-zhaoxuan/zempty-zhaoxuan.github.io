@@ -2,7 +2,9 @@
 {% assign canonical_path = page.url | replace: 'index.html', '' %}
 {% assign canonical_url = canonical_path | absolute_url %}
 {% assign social_title = page.title | default: site.name %}
-{% if page.excerpt %}
+{% if page.summary and course_page %}
+  {% assign social_description = page.summary %}
+{% elsif page.excerpt %}
   {% assign social_description = page.excerpt | strip_html | strip_newlines | truncate: 160 %}
 {% else %}
   {% assign social_description = site.description %}
@@ -26,10 +28,10 @@
 <meta property="og:title" content="{{ social_title | escape }}">
 <meta property="og:description" content="{{ social_description | escape }}">
 <meta property="og:url" content="{{ canonical_url | escape }}">
-<meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}">
+<meta property="og:type" content="{% if page.layout == 'post' or page.collection == 'finance' %}article{% else %}website{% endif %}">
 <meta property="og:image" content="{{ social_image | escape }}">
 <meta property="og:locale" content="zh_CN">
-{% if page.layout == 'post' %}<meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">{% endif %}
+{% if page.layout == 'post' or page.collection == 'finance' %}<meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">{% endif %}
 <meta name="twitter:card" content="{% if page.cover_image %}summary_large_image{% else %}summary{% endif %}">
 <meta name="twitter:title" content="{{ social_title | escape }}">
 <meta name="twitter:description" content="{{ social_description | escape }}">

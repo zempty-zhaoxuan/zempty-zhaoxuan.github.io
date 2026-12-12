@@ -21,6 +21,8 @@
         {% assign is_active = false %}
         {% if nav_path == '/' %}
           {% if page.url == '/' or page.url == '/index.html' or page.url contains '/page' %}{% assign is_active = true %}{% endif %}
+        {% elsif nav_path == '/finance/' and page.url contains '/finance/' %}
+          {% assign is_active = true %}
         {% elsif nav_path == '/tags' and page.url contains '/tags' %}
           {% assign is_active = true %}
         {% elsif nav_path == '/archive' and page.url contains '/archive' %}
@@ -31,6 +33,7 @@
         {% unless is_external %}{% assign nav_path = nav_path | relative_url %}{% endunless %}
         <a class="nav-item{% if is_active %} active{% endif %}" href="{{ nav_path }}"{% if is_active %} aria-current="page"{% endif %}>
           {% if nav.name == '首页' %}{% assign nav_icon = 'home' %}
+          {% elsif nav.name == '财商课' %}{% assign nav_icon = 'book' %}
           {% elsif nav.name == '标签' %}{% assign nav_icon = 'tag' %}
           {% elsif nav.name == '归档' %}{% assign nav_icon = 'archive' %}
           {% else %}{% assign nav_icon = 'file' %}{% endif %}

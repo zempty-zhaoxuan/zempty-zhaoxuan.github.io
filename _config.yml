@@ -22,12 +22,19 @@ favicon: https://raw.githubusercontent.com/zempty-zhaoxuan/pics/master/png-trans
 navigation:
   - name: 首页
     url: /
+  - name: 财商课
+    url: /finance/
   - name: 标签
     url: /tags 
  # - name: 关于
    # url: /about
   - name: 归档
     url: /archive
+collections:
+  finance:
+    output: true
+    permalink: /finance/:name/
+
 # Pagination
 paginate: 13 # 每页文章数
 

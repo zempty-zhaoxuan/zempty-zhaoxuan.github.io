@@ -1,8 +1,10 @@
 <div class="site-footer-inner">
   {% if site.footer-text %}<span>{{ site.footer-text }}</span>{% endif %}
+  {% unless course_page %}
   <span class="visitor-counts">
     <span id="busuanzi_container_site_uv">访客 <span id="busuanzi_value_site_uv">—</span></span>
     <span aria-hidden="true">·</span>
     <span id="busuanzi_container_site_pv">访问 <span id="busuanzi_value_site_pv">—</span></span>
   </span>
+  {% endunless %}
 </div>
