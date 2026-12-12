@@ -13,10 +13,8 @@
 
     <footer class="site-footer">{% include footer.html %}</footer>
     <button id="back-to-top" class="icon-button" type="button" aria-label="返回顶部" title="返回顶部" hidden>{% include icons.html name='up' %}</button>
-    {% unless course_page %}
-      <div class="notice" role="status" aria-live="polite" id="reading-notice"></div>
-      <script src="{{ '/js/bookmarks.js' | relative_url }}" defer></script>
-    {% endunless %}
+    <div class="notice" role="status" aria-live="polite" id="reading-notice"></div>
+    <script src="{{ '/js/bookmarks.js' | relative_url }}" defer></script>
 
     {% unless course_page or page.saved_list %}{% include analytics.html %}{% endunless %}
     <script src="{{ '/js/theme-switcher.js' | relative_url }}" defer></script>

@@ -58,6 +58,62 @@ async function bookmarks(page) {
   assert.equal(await first.getAttribute('aria-pressed'), 'true');
 }
 
+async function lessonBookmarks(browser) {
+  const page = await openPage(browser, { viewport: { width: 320, height: 760 } });
+  await page.goto(origin);
+  const post = page.locator('.featured-card .bookmark');
+  const postUrl = await post.getAttribute('data-save-post');
+  await post.click();
+  const lessonUrl = '/finance/l001/';
+  await page.goto(origin + '/finance/');
+  const row = page.locator(`.fc-lesson-row:has(a[href="${lessonUrl}"])`);
+  await row.locator('.bookmark').click();
+  assert.equal(await row.locator('.bookmark').getAttribute('aria-pressed'), 'true');
+  assert.equal(page.url(), origin + '/finance/');
+  await row.locator('.fc-line').click();
+  const bookmark = page.locator('.fc-lesson-head .bookmark');
+  await bookmark.waitFor();
+  assert.equal(await bookmark.getAttribute('aria-pressed'), 'true');
+  await bookmark.click();
+  await page.reload();
+  assert.equal(await bookmark.getAttribute('aria-pressed'), 'false');
+
+  await page.locator('.fc-lesson-head a[href="#sheet"]').click();
+  await page.locator('#basic').fill('7631.25');
+  const result = await page.locator('#annual-base').textContent();
+  await bookmark.click();
+  assert.equal(await page.locator('#basic').inputValue(), '7631.25');
+  assert.equal(await page.locator('#annual-base').textContent(), result);
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('zempty-saved-posts-v1'))), [postUrl, lessonUrl]);
+  assert.ok(await page.evaluate(() => !JSON.stringify([localStorage, sessionStorage]).includes('7631.25')));
+
+  await page.locator('.nav-menu summary').click();
+  await page.locator('.nav-menu [data-saved-link]').click();
+  const cards = page.locator('#saved-items .post-card');
+  await cards.first().waitFor();
+  await page.reload();
+  assert.equal(await cards.count(), 2);
+  assert.match(await page.locator('#saved-info').textContent(), /1 篇文章 · 1 节课/);
+  assert.match(await cards.first().locator('.post-card__meta').innerText(), /财商课\s*第 001 课/);
+  await cards.first().locator('.post-card__link').click();
+  await page.waitForURL(origin + lessonUrl);
+  await bookmark.waitFor();
+  assert.equal(await bookmark.getAttribute('aria-pressed'), 'true');
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await page.locator('.saved-link').click();
+  await cards.first().locator('.bookmark').click();
+  assert.equal(await cards.count(), 1);
+  assert.equal(await cards.first().locator('.post-card__link').getAttribute('href'), postUrl);
+  await page.goto(origin + '/finance/');
+  assert.equal(await row.locator('.bookmark').getAttribute('aria-pressed'), 'false');
+  await row.locator('.bookmark').click();
+  await page.locator('.saved-link').click();
+  await page.locator('[data-clear-saved]').click();
+  await page.locator('dialog button[value=clear]').click();
+  await page.locator('.saved-empty').waitFor();
+  assert.equal(await page.evaluate(() => localStorage.getItem('zempty-saved-posts-v1')), null);
+}
+
 async function reading(page) {
   // These articles have nested sections, Chinese anchors, tables and code.
   await page.goto(origin + '/iphone/');
@@ -130,6 +186,11 @@ async function fallbacks(browser) {
   await plain.locator('.post-toc summary').click();
   await plain.locator('.toc-list a').first().click();
   assert.ok(new URL(plain.url()).hash);
+  await plain.goto(origin + '/finance/');
+  assert.equal(await plain.locator('.bookmark:visible').count(), 0);
+  await plain.locator('.fc-line').first().click();
+  assert.equal(await plain.locator('.bookmark:visible').count(), 0);
+  assert.ok(await plain.locator('.fc-lesson-head h1').isVisible());
 
   const limited = await openPage(browser);
   const disable = key => Object.defineProperty(window, key, { get() { throw Error('blocked'); } });
@@ -139,6 +200,11 @@ async function fallbacks(browser) {
   assert.match(await limited.locator('.notice').textContent(), /标签页/);
   await limited.goto(origin + '/saved/');
   assert.equal(await limited.locator('.post-card').count(), 1);
+  await limited.goto(origin + '/finance/l001/');
+  await limited.locator('.fc-lesson-head .bookmark').click();
+  assert.match(await limited.locator('.notice').textContent(), /标签页/);
+  await limited.goto(origin + '/saved/');
+  assert.equal(await limited.locator('#saved-items [data-lesson]').count(), 1);
   await limited.addInitScript(disable, 'sessionStorage');
   await limited.goto(origin);
   await limited.locator('.featured-card .bookmark').click();
@@ -154,10 +220,11 @@ async function run() {
   try {
     const page = await openPage(browser);
     await bookmarks(page);
+    await lessonBookmarks(browser);
     await reading(page);
     await fallbacks(browser);
     assert.deepEqual(errors, []);
-    console.log('阅读测试通过 · 书签、目录、字号、主题、复制、搜索、无脚本与存储受限');
+    console.log('阅读测试通过 · 文章与课程书签、试算隐私、目录、字号、主题、复制、搜索、无脚本与存储受限');
   } finally {
     await browser.close();
   }

@@ -55,10 +55,21 @@ assert(urls == urls.uniq && urls.sort == sections.keys.sort, '搜索结果重复
 saved = page('/saved/')
 assert(saved.at_css('meta[name="robots"]')&.[]('content').to_s.include?('noindex'), '书签页缺少 noindex')
 assert(!File.read(file_for('/sitemap.xml')).include?('/saved/</loc>'), '书签页出现在站点地图')
-library = saved.css('template#post-library [data-save-post]').map { |button| button['data-save-post'] }
-assert(library == urls, '稍后读文章与索引不一致')
-['/saved/', '/finance/', *lessons.map { |l| l['url'] }].each do |url|
+lesson_urls = lessons.map { |l| l['url'] }
+library = saved.at_css('template#post-library')
+assert(library.css('[data-save-post]').map { |b| b['data-save-post'] } == urls + lesson_urls, '稍后读与文章、课程索引不一致')
+assert(library.css('.post-card__link').map { |a| a['href'] } == urls + lesson_urls, '稍后读跳转地址错误')
+assert(library.css('[data-lesson] .post-card__link').map { |a| a['href'] } == lesson_urls, '稍后读课程标识异常')
+directory = page('/finance/').css('.fc-lesson-row')
+assert(directory.map { |row| row.at_css('.fc-line')['href'] }.sort == lesson_urls.sort, '财商课目录与课程索引不一致')
+directory.each do |row|
+  url = row.at_css('.fc-line')['href']
+  assert(row.at_css('[data-save-post]')&.[]('data-save-post') == url, "课程目录书签指向错误 #{url}")
+  assert(page(url).at_css('.fc-lesson-head [data-save-post]')&.[]('data-save-post') == url, "课程正文书签指向错误 #{url}")
+end
+['/saved/', '/finance/', *lesson_urls].each do |url|
   doc = page(url)
+  assert(doc.at_css('script[src="/js/bookmarks.js"]') && doc.at_css('#reading-notice'), "#{url} 缺少书签脚本或反馈提示")
   assert(doc.css('script[src*="analytics"],script[src^="http"],link[rel="preconnect"]').empty?, "#{url} 加载了统计或第三方脚本")
   doc.css('script[src], link[rel="icon"]').each { |el| check_link(url, el['src'] || el['href']) }
 end

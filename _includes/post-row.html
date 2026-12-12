@@ -1,14 +1,21 @@
 {%- assign item = include.post -%}
-{%- include post-info.html post=item -%}
-{%- assign length = item.content | strip_html | strip_newlines | size -%}
-{%- assign minutes = length | plus: 399 | divided_by: 400 | at_least: 1 -%}
-<article class="post-card">
+<article class="post-card"{% if item.collection == 'finance' %} data-lesson="{{ item.lesson_key | escape }}"{% endif %}>
   <div class="post-card__meta">
-    {% include topic-link.html %}
-    <time datetime="{{ item.date | date: '%Y-%m-%d' }}">{{ item.date | date: '%Y.%m.%d' }}</time>
+    {% if item.collection == 'finance' %}
+      {% assign minutes = item.minutes %}
+      {% assign summary = item.summary %}
+      <a class="topic-link" href="{{ '/finance/' | relative_url }}">财商课</a>
+      <span>第 {{ item.lesson_key | remove_first: 'L' | escape }} 课</span>
+    {% else %}
+      {% include post-info.html post=item %}
+      {% assign minutes = item.content | strip_html | strip_newlines | size | plus: 399 | divided_by: 400 | at_least: 1 %}
+      {% assign summary = item.excerpt %}
+      {% include topic-link.html %}
+      <time datetime="{{ item.date | date: '%Y-%m-%d' }}">{{ item.date | date: '%Y.%m.%d' }}</time>
+    {% endif %}
     <span>{{ minutes }} 分钟</span>
   </div>
   {% include bookmark.html post=item %}
   <h3><a class="post-card__link" href="{{ item.url | relative_url }}">{{ item.title | escape }}</a></h3>
-  <p>{{ item.excerpt | strip_html | strip_newlines | truncate: 132 | escape }}</p>
+  <p>{{ summary | strip_html | strip_newlines | truncate: 132 | escape }}</p>
 </article>

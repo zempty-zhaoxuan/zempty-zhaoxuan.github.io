@@ -41,9 +41,12 @@ permalink: /finance/
         <div class="fc-unit">
           <h3>模块 {{ unit.num }} · {{ unit.title | escape }}</h3>
           {% for item in entries %}
-            <a class="fc-line" href="{{ item.url | relative_url }}">
-              <b>{{ item.lesson_key }}</b><span>{{ item.title | escape }}<small>{{ item.level }} · 阅读 {{ item.minutes }} 分钟{% if item.widget == 'gap' %} · 互动计算器{% endif %}</small></span><span aria-hidden="true">→</span>
-            </a>
+            <div class="fc-lesson-row">
+              <a class="fc-line" href="{{ item.url | relative_url }}">
+                <b>{{ item.lesson_key }}</b><span>{{ item.title | escape }}<small>{{ item.level }} · 阅读 {{ item.minutes }} 分钟{% if item.widget == 'gap' %} · 互动计算器{% endif %}</small></span>
+              </a>
+              {% include bookmark.html post=item %}
+            </div>
           {% else %}<span class="fc-dim">{{ unit.span }} · 待更新</span>{% endfor %}
         </div>
       {% endfor %}
