@@ -1,16 +1,15 @@
-{% assign previous_no = page.lesson_no | minus: 1 %}
-{% assign next_no = page.lesson_no | plus: 1 %}
-{% assign previous_lesson = site.finance | where: 'lesson_no', previous_no | first %}
-{% assign next_lesson = site.finance | where: 'lesson_no', next_no | first %}
+{% assign ordered_lessons = site.finance | sort: 'lesson_no' %}
+{% assign previous_lesson = ordered_lessons | where_exp: 'lesson', 'lesson.lesson_no < page.lesson_no' | last %}
+{% assign next_lesson = ordered_lessons | where_exp: 'lesson', 'lesson.lesson_no > page.lesson_no' | first %}
 <footer class="fc-end">
   {% if next_lesson %}
-    <small>下一课 / {{ next_lesson.lesson_key }}</small>
-    <h2><a href="{{ next_lesson.url | relative_url }}">{{ next_lesson.title | escape }} →</a></h2>
+    <small>下一课 / {{ next_lesson.slug | upcase }}</small>
+    <h2><a rel="next" href="{{ next_lesson.url | relative_url }}">{{ next_lesson.title | escape }} →</a></h2>
   {% elsif page.next_preview %}
     <small>下一课预告</small><h2>{{ page.next_preview | escape }}</h2>
   {% endif %}
   <nav aria-label="课程翻页">
-    {% if previous_lesson %}<a href="{{ previous_lesson.url | relative_url }}">← 上一课 · {{ previous_lesson.lesson_key }}</a>{% endif %}
+    {% if previous_lesson %}<a rel="prev" href="{{ previous_lesson.url | relative_url }}">← 上一课 · {{ previous_lesson.slug | upcase }}</a>{% endif %}
     <a href="{{ '/finance/' | relative_url }}">返回课程目录</a>
   </nav>
   <p class="fc-dim">仅为教育内容，不构成投资建议。</p>

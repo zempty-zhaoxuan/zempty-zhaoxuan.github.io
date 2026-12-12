@@ -57,7 +57,7 @@ class Catalog
     File.basename(path, '.*').sub(/\A\d{4}-\d{2}-\d{2}-/, '').tr(' ', '-').downcase
   end
 
-  def check(selected = [])
+  def check(selected = [], show: false)
     errors = []
     paths = Catalog.posts
     missing = selected - paths
@@ -85,6 +85,11 @@ class Catalog
     totals = Hash.new(0)
     files.each do |file|
       header, body = Catalog.read(file)
+      if header['layout'] == 'finance' || header.key?('lesson_no') || header['topic'] == 'finance'
+        raise '财商课请用 --finance 课号 创建在 _finance/，普通文章用 layout: post'
+      end
+      misplaced = header.keys & %w[category categories topics series series_id]
+      raise "无法按 #{misplaced.join('、')} 归类，请用 tags、topic 或 --series" if misplaced.any?
       tags = header['tags']
       raise 'tags 请填写非空字符串列表' unless tags.is_a?(Array) && tags.any? &&
         tags.all? { |t| t.is_a?(String) && !t.strip.empty? && t == t.strip }
@@ -97,8 +102,12 @@ class Catalog
       Date.iso8601(header.fetch('date').to_s[0, 10])
       id = header.fetch('topic') { topic(tags) }
       raise "请指定有效的 topic（#{topics.keys.join(' / ')}）" unless topics.key?(id)
-      check_body(body)
+      Catalog.check_body(body)
       totals[topics[id]] += 1
+      if show
+        book = series.find { |item| item['paths'].include?(file) }
+        puts "#{file} → #{topics[id]}#{book ? " → 专题 · #{book['name']}" : ''}"
+      end
     rescue StandardError => e
       errors << "#{file}  #{e.message}"
     end
@@ -106,7 +115,7 @@ class Catalog
     puts "检查通过 · #{files.size} 篇 · #{totals.map { |title, n| "#{title} #{n}" }.join(' / ')} · #{series.size} 个专题"
   end
 
-  def check_body(body)
+  def self.check_body(body)
     fence = nil
     prose = body.lines.filter_map do |line|
       if fence

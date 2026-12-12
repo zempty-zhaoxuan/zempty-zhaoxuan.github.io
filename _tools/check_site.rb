@@ -4,6 +4,7 @@ require 'json'
 require 'nokogiri'
 require 'uri'
 require_relative 'catalog'
+require_relative 'finance'
 
 ROOT = File.expand_path(ARGV.fetch(0))
 CATALOG = Catalog.new
@@ -44,7 +45,7 @@ end
 %w[feed.xml sitemap.xml search.json search/sections.json saved/index.html finance/index.html finance/l001/index.html].each do |name|
   assert(File.size?(File.join(ROOT, name)), "未生成 #{name}")
 end
-assert(Dir.glob(File.join(ROOT, '{*.sh,CLAUDE.md,CLAUDE,_tools,_design}')).empty?, '发布目录含维护文件')
+assert(Dir.glob(File.join(ROOT, '{*.sh,CLAUDE.md,CLAUDE,README.md,README,_tools,_design}')).empty?, '发布目录含维护文件')
 assert(page('/finance/l001/').at_css('#sheet'), '财商课缺少试算入口')
 index = JSON.parse(File.read(file_for('/search.json')))
 sections = JSON.parse(File.read(file_for('/search/sections.json')))
@@ -60,12 +61,39 @@ library = saved.at_css('template#post-library')
 assert(library.css('[data-save-post]').map { |b| b['data-save-post'] } == urls + lesson_urls, '稍后读与文章、课程索引不一致')
 assert(library.css('.post-card__link').map { |a| a['href'] } == urls + lesson_urls, '稍后读跳转地址错误')
 assert(library.css('[data-lesson] .post-card__link').map { |a| a['href'] } == lesson_urls, '稍后读课程标识异常')
+finance = FinanceMap.new
 directory = page('/finance/').css('.fc-lesson-row')
-assert(directory.map { |row| row.at_css('.fc-line')['href'] }.sort == lesson_urls.sort, '财商课目录与课程索引不一致')
-directory.each do |row|
+ordered_lessons = lesson_urls.sort
+expected_lessons = FinanceMap.files.filter_map do |path|
+  header = Catalog.read(path).first
+  "/finance/#{File.basename(path, '.md')}/" unless header['published'] == false
+end
+assert(ordered_lessons == expected_lessons, '财商课源文件与搜索索引不一致，请核对课号、发布日期和发布状态')
+assert(ordered_lessons.uniq == ordered_lessons, '财商课索引有重复地址')
+assert(directory.map { |row| row.at_css('.fc-line')['href'] } == ordered_lessons, '财商课目录顺序或课程索引不一致')
+assert(page('/finance/').at_css('.fc-map-title span').text.include?("#{directory.size} / #{finance.total} 课"), '财商课目录计数错误')
+directory.each_with_index do |row, i|
   url = row.at_css('.fc-line')['href']
+  key = File.basename(url)
+  header = Catalog.read("_finance/#{key}.md").first
+  unit = finance.locate(header.fetch('lesson_no'))
+  doc = page(url)
+  entry = lessons.find { |lesson| lesson['url'] == url }
+  assert(entry['title'] == "#{key.upcase}｜#{header['title']}" && entry['tags'] == header['topics'] &&
+         entry['content'] == header['summary'], "课程搜索元数据错误 #{url}")
+  assert(row.ancestors('.fc-stage').first['data-stage'].to_i == unit['stage'], "课程阶段错误 #{url}")
+  assert(row.ancestors('.fc-unit').first['data-module'].to_i == unit['num'], "课程模块错误 #{url}")
+  assert(doc.at_css('.finance-course')['data-module'].to_i == unit['num'], "正文模块错误 #{url}")
+  assert(doc.at_css('.finance-course')['data-lesson'] == key.upcase && row.at_css('b').text == key.upcase, "课号错误 #{url}")
+  assert(doc.css('main h1').size == 1, "课程主标题数量异常 #{url}")
+  assert(doc.at_css('.fc-end [rel="prev"]')&.[]('href') == (i.positive? ? ordered_lessons[i - 1] : nil), "上一课错误 #{url}")
+  assert(doc.at_css('.fc-end [rel="next"]')&.[]('href') == ordered_lessons[i + 1], "下一课错误 #{url}")
+  assert(doc.css('.fc-lesson-head nav a').size == header.fetch('shortcuts', []).size, "课程速览链接缺失 #{url}")
+  doc.css('.finance-course a[href], .finance-course img[src]').each { |el| check_link(url, el['href'] || el['src']) }
+  has_gap = header['widget'] == 'gap'
+  assert(doc.css('[data-gap]').size == (has_gap ? 1 : 0) && !!doc.at_css('script[src="/js/finance-gap.js"]') == has_gap, "请同时配置 widget: gap 和计算器组件 #{url}")
   assert(row.at_css('[data-save-post]')&.[]('data-save-post') == url, "课程目录书签指向错误 #{url}")
-  assert(page(url).at_css('.fc-lesson-head [data-save-post]')&.[]('data-save-post') == url, "课程正文书签指向错误 #{url}")
+  assert(doc.at_css('.fc-lesson-head [data-save-post]')&.[]('data-save-post') == url, "课程正文书签指向错误 #{url}")
 end
 ['/saved/', '/finance/', *lesson_urls].each do |url|
   doc = page(url)

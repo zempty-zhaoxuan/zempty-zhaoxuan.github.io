@@ -25,7 +25,7 @@ sitemap: false
   {% if site.posts.size > 0 and site.finance.size > 0 %},{% endif %}
   {% for lesson in site.finance %}
     {
-      "title": {{ lesson.lesson_key | append: '｜' | append: lesson.title | jsonify }},
+      "title": {{ lesson.slug | upcase | append: '｜' | append: lesson.title | jsonify }},
       "url": {{ lesson.url | relative_url | jsonify }},
       "date": {{ lesson.date | date: '%Y-%m-%d' | jsonify }},
       "tags": {{ lesson.topics | jsonify }},

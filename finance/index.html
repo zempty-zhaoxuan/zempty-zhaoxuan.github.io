@@ -8,13 +8,17 @@ permalink: /finance/
 {% assign lessons = site.finance | sort: 'lesson_no' %}
 {% assign first_lesson = lessons | first %}
 {% assign latest = lessons | last %}
+{% assign stages = site.data.finance_map %}
+{% assign module_count = 0 %}
+{% for stage in stages %}{% assign module_count = module_count | plus: stage.modules.size %}{% endfor %}
+{% assign lesson_count = stages.last.modules.last.to %}
 <div class="finance-course">
   <header class="fc-cover">
-    <small>财商手册　/　全 {{ site.data.finance_map.size }} 阶段 · 12 模块 · 104 课</small>
+    <small>财商手册　/　全 {{ stages.size }} 阶段 · {{ module_count }} 模块 · {{ lesson_count }} 课</small>
     <h1>财商系统课</h1>
     <p>从第一张预算表，到自己的投资计划。</p>
     {% if first_lesson %}<a class="fc-pill" href="{{ first_lesson.url | relative_url }}">从第一课开始　→</a>{% endif %}
-    {% if lessons.size > 1 %}<a class="fc-latest" href="{{ latest.url | relative_url }}">最新一课 · {{ latest.lesson_key }}</a>{% endif %}
+    {% if lessons.size > 1 %}<a class="fc-latest" href="{{ latest.url | relative_url }}">最新一课 · {{ latest.slug | upcase }}</a>{% endif %}
     <svg class="fc-scene" viewBox="0 0 315 220" fill="none" aria-hidden="true">
       <circle cx="209" cy="81" r="42" fill="#f2d49b"/>
       <path d="M0 220Q51 156 102 110T198 119T315 94V220H0" fill="#28645c"/>
@@ -26,28 +30,30 @@ permalink: /finance/
   </header>
   {% if first_lesson %}
   <section class="fc-start">
-    <small>先试一题　/　{{ first_lesson.lesson_key }}</small>
-    <h2>{{ first_lesson.question | escape }}</h2>
+    <small>先试一题　/　{{ first_lesson.slug | upcase }}</small>
+    <h2>{{ first_lesson.question | default: first_lesson.title | escape }}</h2>
     <p>{{ first_lesson.summary | escape }}</p>
     {% if first_lesson.widget == 'gap' %}<a href="{{ first_lesson.url | relative_url }}#sheet">试算两档生活预算 →</a>{% endif %}
   </section>
   {% endif %}
-  <div class="fc-map-title"><h2>课程目录</h2><span>可读 {{ lessons.size }} / 104 课</span></div>
-  {% for stage in site.data.finance_map %}
-    <details class="fc-stage"{% if forloop.first or latest.stage == forloop.index %} open{% endif %}>
-      <summary><span class="fc-num">0{{ forloop.index }}</span><span>{{ stage.title | escape }}<small>{{ stage.span }}</small></span></summary>
+  <div class="fc-map-title"><h2>课程目录</h2><span>可读 {{ lessons.size }} / {{ lesson_count }} 课</span></div>
+  {% for stage in stages %}
+    {% assign start = stage.modules.first.from %}
+    {% assign finish = stage.modules.last.to %}
+    <details class="fc-stage" data-stage="{{ forloop.index }}"{% if forloop.first or latest.lesson_no >= start and latest.lesson_no <= finish %} open{% endif %}>
+      <summary><span class="fc-num">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span><span>{{ stage.title | escape }}<small>{% include finance/span.html start=start finish=finish %}</small></span></summary>
       {% for unit in stage.modules %}
-        {% assign entries = lessons | where: 'module_no', unit.num %}
-        <div class="fc-unit">
+        {% assign entries = lessons | where_exp: 'lesson', 'lesson.lesson_no >= unit.from' | where_exp: 'lesson', 'lesson.lesson_no <= unit.to' %}
+        <div class="fc-unit" data-module="{{ unit.num }}">
           <h3>模块 {{ unit.num }} · {{ unit.title | escape }}</h3>
           {% for item in entries %}
             <div class="fc-lesson-row">
               <a class="fc-line" href="{{ item.url | relative_url }}">
-                <b>{{ item.lesson_key }}</b><span>{{ item.title | escape }}<small>{{ item.level }} · 阅读 {{ item.minutes }} 分钟{% if item.widget == 'gap' %} · 互动计算器{% endif %}</small></span>
+                <b>{{ item.slug | upcase }}</b><span>{{ item.title | escape }}<small>{{ item.level | escape }} · 阅读 {{ item.minutes }} 分钟{% if item.widget == 'gap' %} · 互动计算器{% endif %}</small></span>
               </a>
               {% include bookmark.html post=item %}
             </div>
-          {% else %}<span class="fc-dim">{{ unit.span }} · 待更新</span>{% endfor %}
+          {% else %}<span class="fc-dim">{% include finance/span.html start=unit.from finish=unit.to %} · 待更新</span>{% endfor %}
         </div>
       {% endfor %}
     </details>
