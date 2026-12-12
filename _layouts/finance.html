@@ -3,7 +3,10 @@ layout: default
 ---
 <article class="finance-course" data-lesson="{{ page.lesson_key }}">
   <header class="fc-lesson-head">
-    <small><a href="{{ '/finance/' | relative_url }}">← 财商课</a>　/　模块 {{ page.module_no }} · {{ page.module_title | escape }}　/　{{ page.lesson_key }}</small>
+    <div class="fc-lesson-meta">
+      <small><a href="{{ '/finance/' | relative_url }}">← 财商课</a><span>模块 {{ page.module_no }} · {{ page.module_title | escape }}</span><span>{{ page.lesson_key }}</span></small>
+      {% include bookmark.html post=page %}
+    </div>
     {% assign headline = page.question | default: page.title | split: '，' %}
     <h1>{% for part in headline %}<span>{{ part | escape }}{% unless forloop.last %}，{% endunless %}</span>{% endfor %}</h1>
     {% if page.question %}<p>{{ page.title | escape }}</p>{% endif %}

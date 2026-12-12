@@ -10,19 +10,20 @@ sitemap: false
     <button type="button" data-clear-saved hidden>清空列表</button>
   </div>
   <p id="saved-info">书签保存在你的浏览器中。</p>
-  <noscript><p>请启用 JavaScript 访问本机书签，也可以直接<a href="{{ '/archive/' | relative_url }}">浏览所有文章</a>。</p></noscript>
+  <noscript><p>请启用 JavaScript 访问本机书签，也可以直接浏览<a href="{{ '/archive/' | relative_url }}">文章归档</a>或<a href="{{ '/finance/' | relative_url }}">财商课</a>。</p></noscript>
   <div class="saved-empty" hidden>
     {% include icons.html name='bookmark' %}
-    <h2>还没有保存的文章</h2>
-    <p>在文章标题旁点一下书签，就能留到这里慢慢读。</p>
+    <h2>还没有书签</h2>
+    <p>点击文章或课程旁的书签，就能留到这里慢慢读。</p>
     <a href="{{ '/' | relative_url }}">浏览最新文章 {% include icons.html name='arrow' %}</a>
   </div>
-  <section id="saved-posts" aria-label="已保存的文章" hidden>
-    <h2 class="sr-only">已保存的文章</h2>
+  <section id="saved-posts" aria-labelledby="saved-title" hidden>
+    <h2 class="sr-only" id="saved-title">已保存的文章和课程</h2>
     <div id="saved-items"></div>
   </section>
   <template id="post-library">
     {% for post in site.posts %}{% include post-row.html post=post %}{% endfor %}
+    {% for lesson in site.finance %}{% include post-row.html post=lesson %}{% endfor %}
   </template>
   <dialog id="clear-dialog" class="confirm-box" aria-labelledby="clear-title">
     <form method="dialog">

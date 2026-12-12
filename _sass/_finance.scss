@@ -65,13 +65,18 @@
     small { display: block; }
   }
   .fc-unit { padding: 0 0 20px 52px; h3 { margin: 0 0 8px; font-weight: 500; font-size: 1rem; } }
-  .fc-line { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 12px; padding: 15px; background: var(--surface); border-radius: 10px; border: 1px solid var(--rule); text-decoration: none; }
-  .fc-line:hover { border-color: var(--jade); }
+  .fc-lesson-row, .fc-lesson-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .fc-lesson-row { padding-right: 6px; margin-top: 8px; background: var(--surface); border-radius: 10px; border: 1px solid var(--rule); }
+  .fc-lesson-row:hover, .fc-lesson-row:focus-within { border-color: var(--jade); }
+  .fc-line { flex: 1; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 12px; padding: 15px 0 15px 15px; text-decoration: none; }
+  .fc-lesson-meta small { display: flex; flex-wrap: wrap; column-gap: 10px; align-items: center; }
+  .fc-lesson-meta span::before { content: "/"; margin-right: 10px; color: var(--muted-ink); }
+  .bookmark { flex: none; }
   .fc-lesson-head { padding: 0 10px 4px; }
   .fc-lesson-head h1 span { display: inline-block; max-width: 100%; }
   @media (max-width: 420px) { .fc-lesson-head h1 { font-size: min(7.6vw, 29px); } }
   nav, .fc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 4px; }
-  .fc-pill, button {
+  .fc-pill, .fc-actions button {
     display: inline-block; border-radius: 28px; background: #07594f; color: #fff; padding: 7px 16px;
     text-decoration: none; font-size: .9em; border: 0; min-height: 42px;
     &:hover { filter: brightness(1.13); text-decoration: underline; }
@@ -111,10 +116,16 @@
     .fc-cover { padding-bottom: 62px; }
     .fc-cover p { font-size: .9em; }
     .fc-lesson-head { padding: 0; }
-    .fc-pill, button { padding-inline: 12px; }
+    .fc-pill, .fc-actions button { padding-inline: 12px; }
     nav, .fc-actions { gap: 8px; }
     .panel, details, .formula { padding: 14px; }
-    .fc-line { gap: 8px; font-size: .95em; }
+    .fc-line { gap: 8px; font-size: .95em; padding-left: 10px; }
+  }
+  @media (max-width: 365px) {
+    .fc-lesson-meta small { column-gap: 5px; letter-spacing: 0; }
+    .fc-lesson-meta span::before { margin-right: 5px; }
+    .fc-line { display: block; }
+    .fc-line b { margin-right: .5em; }
   }
 }
 @media print {

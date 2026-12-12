@@ -10,7 +10,7 @@
   let storage = null;
   let temporary = false;
 
-  // Use only article links already rendered by Jekyll. Never build markup from storage.
+  // Only render posts and lessons from Jekyll. Storage contains their URLs, never form values.
   const library = new Map();
   if (list) {
     const template = document.getElementById('post-library');
@@ -42,13 +42,15 @@
 
   function update() {
     if (list) {
-      const rows = [...saved].reverse().filter(url => library.has(url));
+      const rows = [...saved].reverse().map(url => library.get(url)).filter(Boolean);
       const empty = rows.length === 0;
+      const lessons = rows.filter(row => row.hasAttribute('data-lesson')).length;
+      const posts = rows.length - lessons;
       document.querySelector('.saved-empty').hidden = !empty;
       document.getElementById('saved-posts').hidden = empty;
       clear.hidden = !saved.size;
-      info.textContent = (empty ? '' : rows.length + ' 篇 · ') + storageNote();
-      list.replaceChildren(...rows.map(url => library.get(url)));
+      info.textContent = [posts && posts + ' 篇文章', lessons && lessons + ' 节课', storageNote()].filter(Boolean).join(' · ');
+      list.replaceChildren(...rows);
     }
     document.querySelectorAll('[data-save-post]').forEach(button => {
       const selected = saved.has(button.dataset.savePost);
