@@ -6,10 +6,11 @@ excerpt: 博客新功能介绍：封面图-代码高亮-阅读进度条
 date: 2025-05-06
 tags: [博客, 功能更新]
 cover_image: tesla.jpg
-toc: true
+comments: true
+author: zempty
 ---
 
-# 博客新功能介绍
+<div class="legacy-anchor" id="博客新功能介绍"></div>
 
 本文将介绍最近对博客进行的功能增强，包括：
 

@@ -15,7 +15,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { font-size: 16px; scroll-behavior: smooth; overflow-x: clip; }
+html { font-size: 100%; overflow-x: clip; }
 body {
   margin: 0;
   min-width: 0;
@@ -23,7 +23,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.8;
   text-align: left;
   hyphens: none;
@@ -65,7 +65,7 @@ svg { vertical-align: middle; }
   white-space: nowrap;
   border: 0;
 }
-@media (max-width: 768px) { body { font-size: 16px; } }
+@media (max-width: 768px) { body { font-size: 1rem; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms; animation-iteration-count: 1; scroll-behavior: auto; transition-duration: .01ms; }

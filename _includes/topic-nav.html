@@ -1,0 +1,7 @@
+<nav class="topic-nav" aria-label="文章主题">
+  <a href="{{ '/' | relative_url }}"{% if paginator %} aria-current="page"{% endif %}>全部</a>
+  {% for topic in site.data.catalog.topics %}
+    <a href="{{ '/topics/' | append: topic[0] | append: '/' | relative_url }}"{% if page.topic == topic[0] %} aria-current="page"{% endif %}>{{ topic[1] | escape }}</a>
+  {% endfor %}
+  {% unless paginator %}<a class="topic-nav__series" href="{{ '/series/' | relative_url }}">专题导读 <span aria-hidden="true">→</span></a>{% endunless %}
+</nav>

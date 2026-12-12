@@ -1,0 +1,10 @@
+{%- comment -%}Merge canonical and historical spellings with each post counted once.{%- endcomment -%}
+{%- assign tag_posts = '' | split: ',' -%}
+{%- if site.tags[include.label] -%}{%- assign tag_posts = site.tags[include.label] -%}{%- endif -%}
+{%- for pair in site.data.catalog.aliases -%}
+  {%- assign old_key = pair[0] -%}
+  {%- if pair[1] == include.label and site.tags[old_key] -%}
+    {%- assign tag_posts = tag_posts | concat: site.tags[old_key] -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- assign tag_posts = tag_posts | uniq -%}

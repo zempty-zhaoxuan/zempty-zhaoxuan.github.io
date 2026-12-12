@@ -1,0 +1,29 @@
+---
+layout: default
+---
+{% assign matches = '' | split: ',' %}
+{% for post in site.posts %}
+  {% include post-info.html post=post %}
+  {% if topic_id == page.topic %}{% assign matches = matches | push: post %}{% endif %}
+{% endfor %}
+<section class="catalog">
+  <header class="catalog-head">
+    <h1>{{ page.title | escape }}</h1>
+    <span>{{ matches.size }} 篇文章</span>
+  </header>
+  {% include topic-nav.html %}
+  <ol class="catalog-list">
+    {% for post in matches %}
+      <li class="can-save">
+        <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%Y-%m-%d' }}</time>
+        <div>
+          <h2><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h2>
+          {% include bookmark.html post=post %}
+          <p>{{ post.excerpt | strip_html | strip_newlines | truncate: 120 | escape }}</p>
+        </div>
+      </li>
+    {% else %}
+      <li>暂时没有文章。</li>
+    {% endfor %}
+  </ol>
+</section>

@@ -1,0 +1,24 @@
+{%- assign best_score = 0 -%}
+{%- assign recommended = nil -%}
+{%- for candidate in site.posts -%}
+  {%- if candidate.url == page.url -%}{%- continue -%}{%- endif -%}
+  {%- include post-info.html post=candidate -%}
+  {%- if topic_id != article_topic -%}{%- continue -%}{%- endif -%}
+  {%- assign score = 0 -%}
+  {%- for label in post_labels -%}
+    {%- if article_labels contains label -%}{%- assign score = score | plus: 1 -%}{%- endif -%}
+  {%- endfor -%}
+  {%- if score > best_score -%}
+    {%- assign best_score = score -%}
+    {%- assign recommended = candidate -%}
+  {%- endif -%}
+{%- endfor -%}
+{% if recommended %}
+  <section class="related-posts" aria-labelledby="related-posts-title">
+    <h2 id="related-posts-title">延伸阅读</h2>
+    <a class="related-posts__card" href="{{ recommended.url | relative_url }}">
+      <span class="related-posts__title">{{ recommended.title | escape }}</span>
+      <time datetime="{{ recommended.date | date: '%Y-%m-%d' }}">{{ recommended.date | date: '%Y-%m-%d' }}</time>
+    </a>
+  </section>
+{% endif %}

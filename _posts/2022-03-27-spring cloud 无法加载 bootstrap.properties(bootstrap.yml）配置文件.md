@@ -1,6 +1,6 @@
 ---
 layout: post
-title: sping cloud 无法加载bootstrap.properties
+title: Spring Cloud 无法加载 bootstrap.properties
 date: 2022-03-17
 toc: true
 excerpt: 问题排查方案解决
@@ -9,7 +9,7 @@ comments: true
 author: zempty
 ---
 
-spring cloud 项目无法加载 [bootstrap.properties](http://bootstrap.properties) (bootstrap.yml) 文件，添加如下的相关依赖即可：
+spring cloud 项目无法加载 `bootstrap.properties` (bootstrap.yml) 文件，添加如下的相关依赖即可：
 
 ```bash
 

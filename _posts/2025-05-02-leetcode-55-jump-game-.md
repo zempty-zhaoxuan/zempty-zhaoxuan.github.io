@@ -9,7 +9,7 @@ comments: true
 author: zempty
 ---
 
-# LeetCode 55 Jump Game 三种解法详细分析与对比
+<div class="legacy-anchor" id="leetcode-55-jump-game-三种解法详细分析与对比"></div>
 
 ## 问题描述
 

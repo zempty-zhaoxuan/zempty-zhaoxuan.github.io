@@ -1,0 +1,10 @@
+<svg class="book" viewBox="0 0 64 86" aria-hidden="true">
+<path fill="var(--book-1)" d="M0 0H64V86H0Z"/>
+<circle cx="37" cy="25" r="9" fill="var(--sun)"/>
+<path d="M4 52Q19 21 37 44T65 33V87H4Z" fill="var(--ridge-mid)"/>
+<path d="M4 48Q23 68 39 49T65 47V87H4Z" fill="var(--forest)"/>
+<path d="M4 70Q23 51 43 60L65 61V87H4Z" fill="var(--ridge)"/>
+<path d="M14 87Q56 55 39 55T43 45Q37 50 50 54T28 87" fill="var(--book-ink)"/>
+<path fill="var(--pine)" opacity=".32" d="M0 0H7V86H0Z"/>
+<path stroke="var(--book-ink)" opacity=".3" d="M8 0V86M1 84H64"/>
+</svg>

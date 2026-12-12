@@ -1,0 +1,30 @@
+---
+layout: default
+---
+{% for series in site.data.catalog.series %}
+  {% if series.slug == page.series_id %}
+    <section class="catalog">
+      <a class="series-back" href="{{ '/series/' | relative_url }}">← 全部专题</a>
+      <header class="catalog-head"><h1>{{ series.name | escape }}</h1><span>{{ series.paths.size }} 篇</span></header>
+      <p>{{ series.intro | escape }}</p>
+      <ol class="catalog-list catalog-list--series">
+        {% for path in series.paths %}
+          {% assign step = forloop.index %}
+          {% for post in site.posts %}
+            {% if post.path == path %}
+              <li class="can-save">
+                <span class="step-no" aria-hidden="true">{{ step | prepend: '0' | slice: -2, 2 }}</span>
+                <div>
+                  <h2><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h2>
+                  {% include bookmark.html post=post %}
+                  <p>{{ post.excerpt | strip_html | strip_newlines | truncate: 120 | escape }}</p>
+                </div>
+              </li>
+              {% break %}
+            {% endif %}
+          {% endfor %}
+        {% endfor %}
+      </ol>
+    </section>
+  {% endif %}
+{% endfor %}

@@ -1,0 +1,38 @@
+<aside class="reading-rail" aria-label="专题与标签">
+  <div class="rail-heading">
+    <h2>专题导读</h2>
+    <a href="{{ '/series/' | relative_url }}" aria-label="全部专题">全部 {% include icons.html name='arrow' %}</a>
+  </div>
+  {% if site.finance.size > 0 %}
+    <a class="book-row" href="{{ '/finance/' | relative_url }}">
+      {% include art/finance.svg %}
+      <span><strong>财商系统课</strong><small>已发布 {{ site.finance.size }} 课 · 含练习</small></span>
+      {% include icons.html name='chevron' %}
+    </a>
+  {% endif %}
+  {% for series in site.data.catalog.series %}
+    <a class="book-row" href="{{ '/series/' | append: series.slug | append: '/' | relative_url }}">
+      {% if series.slug == 'git' %}{% include art/git.svg %}{% else %}{% include art/binary-search.svg %}{% endif %}
+      <span><strong>{{ series.name | escape }}</strong><small>{{ series.paths.size }} 篇{% if series.short %} · {{ series.short | escape }}{% endif %}</small></span>
+      {% include icons.html name='chevron' %}
+    </a>
+  {% endfor %}
+  <div class="rail-heading">
+    <h2>常用标签</h2>
+    <a href="{{ '/tags/' | relative_url }}" aria-label="全部标签">全部 {% include icons.html name='arrow' %}</a>
+  </div>
+  {% include tag-index.html %}
+  <div class="rail-tags">
+    {%- assign shown_tags = 0 -%}
+    {%- for count in count_levels -%}
+      {%- for name in display_tags -%}
+        {%- if tag_counts[forloop.index0] == count -%}
+          <a href="{{ '/tags/' | relative_url }}#{{ name | url_encode | replace: '+', '%20' }}">{{ name | escape }} <small>{{ count }}</small></a>
+          {%- assign shown_tags = shown_tags | plus: 1 -%}
+          {%- if shown_tags >= 7 -%}{%- break -%}{%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if shown_tags >= 7 -%}{%- break -%}{%- endif -%}
+    {%- endfor -%}
+  </div>
+</aside>

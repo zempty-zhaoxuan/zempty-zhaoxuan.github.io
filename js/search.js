@@ -37,7 +37,7 @@
     input.setAttribute('role', 'combobox');
     input.setAttribute('aria-autocomplete', 'list');
     input.setAttribute('aria-controls', 'search-results');
-    input.setAttribute('aria-expanded', 'true');
+    input.setAttribute('aria-expanded', 'false');
 
     const status = document.createElement('div');
     status.className = 'search-dialog__status';
@@ -56,6 +56,7 @@
     palette.appendChild(dialog);
     document.body.appendChild(palette);
     document.querySelectorAll('[data-search-open]').forEach(function (button) {
+      button.hidden = false;
       button.setAttribute('aria-controls', palette.id);
       button.setAttribute('aria-expanded', 'false');
     });
@@ -63,6 +64,10 @@
     let posts = null;
     let loadPromise = null;
     let loadError = false;
+    let sectionsLoaded = false;
+    let sectionsLoading = false;
+    let sectionsError = false;
+    let composing = false;
     let currentResults = [];
     let selectedIndex = -1;
     let previousFocus = null;
@@ -84,8 +89,6 @@
         lastTrigger,
         previousFocus,
         document.querySelector('.topbar-search'),
-        document.querySelector('.sidebar-search-trigger'),
-        document.getElementById('sidebar-toggle'),
         document.getElementById('main')
       ];
       const target = candidates.find(isUsableFocusTarget);
@@ -99,9 +102,8 @@
       }
       previousFocus = document.activeElement;
       lastTrigger = trigger instanceof HTMLElement ? trigger : null;
-      if (document.body.classList.contains('drawer-open')) {
-        document.getElementById('menu-toggle')?.click();
-      }
+      const menu = document.querySelector('.nav-menu[open]');
+      if (menu) menu.open = false;
       palette.hidden = false;
       document.body.classList.add('search-open');
       document.querySelectorAll('[data-search-open]').forEach(function (button) {
@@ -109,6 +111,8 @@
         button.setAttribute('aria-expanded', 'true');
       });
       input.value = '';
+      composing = false;
+      sectionsError = false;
       selectedIndex = -1;
       render();
       input.focus();
@@ -118,11 +122,13 @@
     function closePalette() {
       if (!isOpen()) return;
       palette.hidden = true;
+      composing = false;
       document.body.classList.remove('search-open');
       document.querySelectorAll('[data-search-open]').forEach(function (button) {
         button.setAttribute('aria-expanded', 'false');
       });
       input.removeAttribute('aria-activedescendant');
+      input.setAttribute('aria-expanded', 'false');
       restoreFocus();
     }
 
@@ -147,7 +153,8 @@
         tags: tags,
         content: content,
         titleLower: item.title.toLocaleLowerCase(),
-        tagsLower: tags.join(' ').toLocaleLowerCase(),
+        tagsLower: tags.concat(item.topic || '', item.keywords || []).join(' ').toLocaleLowerCase(),
+        sections: [],
         contentLower: content.toLocaleLowerCase()
       };
     }
@@ -179,38 +186,68 @@
       return loadPromise;
     }
 
+    // Keep the full text off the initial page and out of the finance collection.
+    async function loadSections() {
+      if (sectionsLoaded || sectionsLoading || sectionsError) return;
+      sectionsLoading = true;
+      try {
+        const response = await fetch(base + '/search/sections.json', { credentials: 'same-origin' });
+        if (!response.ok) throw new Error('Sections unavailable');
+        const data = await response.json();
+        for (const post of posts) {
+          const blocks = data[post.url];
+          if (!Array.isArray(blocks)) continue;
+          post.sections = blocks.map(function ([id, title, text]) {
+            const content = text.replace(/\s+/g, ' ').trim();
+            return { id, title, content, titleLower: title.toLocaleLowerCase(), contentLower: content.toLocaleLowerCase() };
+          });
+        }
+        sectionsLoaded = true;
+      } catch {
+        sectionsError = true;
+      } finally {
+        sectionsLoading = false;
+        render(true);
+      }
+    }
+
     function termsFor(query) {
-      return query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+      const normalized = query.normalize('NFKC').trim().toLocaleLowerCase();
+      const number = normalized.match(/^(?:第\s*|(?:leetcode|lc)\s*#?\s*|#\s*)?(\d+)\s*题?$/);
+      return number ? [number[1]] : normalized.split(/\s+/).filter(Boolean);
     }
 
     function scorePost(post, terms) {
-      const score = [0, 0, 0];
+      let score = 0;
+      let section = null;
       for (const term of terms) {
-        const titleMatch = post.titleLower.includes(term);
-        const tagMatch = post.tagsLower.includes(term);
-        const contentMatch = post.contentLower.includes(term);
-        if (!titleMatch && !tagMatch && !contentMatch) return null;
-        if (titleMatch) score[0]++;
-        if (tagMatch) score[1]++;
-        if (contentMatch) score[2]++;
+        if (post.titleLower.includes(term)) {
+          const problem = post.titleLower.match(/leetcode\s*[.#·:-]?\s*(\d+)/);
+          score += problem && problem[1] === term ? 40 : 12;
+        } else if (post.tagsLower.includes(term)) {
+          score += 7;
+        } else {
+          const heading = post.sections.find(s => s.titleLower.includes(term));
+          const block = heading || post.sections.find(s => s.contentLower.includes(term));
+          if (!block && !post.contentLower.includes(term)) return null;
+          if (block && (!section || heading)) section = block;
+          score += heading ? 6 : post.contentLower.includes(term) ? 3 : 1;
+        }
       }
-      return score;
+      const hit = section ? {
+        ...post,
+        heading: section.title,
+        content: section.content,
+        contentLower: section.contentLower,
+        url: section.id ? post.url + '#' + encodeURIComponent(section.id) : post.url
+      } : post;
+      return { post: hit, score };
     }
 
     function rankedResults(terms) {
-      return posts.map(function (post) {
-        return { post: post, score: scorePost(post, terms) };
-      }).filter(function (entry) {
-        return entry.score !== null;
-      }).sort(function (a, b) {
-        return b.score[0] - a.score[0] ||
-          b.score[1] - a.score[1] ||
-          b.score[2] - a.score[2] ||
-          b.post.date.localeCompare(a.post.date) ||
-          a.post.title.localeCompare(b.post.title, 'zh-CN');
-      }).slice(0, 20).map(function (entry) {
-        return entry.post;
-      });
+      return posts.map(post => scorePost(post, terms)).filter(Boolean)
+        .sort((a, b) => b.score - a.score || b.post.date.localeCompare(a.post.date))
+        .slice(0, 20).map(entry => entry.post);
     }
 
     function appendHighlights(container, value, terms) {
@@ -265,6 +302,12 @@
       date.dateTime = post.date;
       date.textContent = post.date;
       meta.appendChild(date);
+      if (post.heading) {
+        const chapter = document.createElement('span');
+        chapter.className = 'search-result__chapter';
+        appendHighlights(chapter, post.heading, terms);
+        meta.appendChild(chapter);
+      }
       if (post.tags.length) {
         const tags = document.createElement('span');
         tags.className = 'search-result__tags';
@@ -284,6 +327,9 @@
         appendHighlights(snippet, snippetText, terms);
         link.appendChild(snippet);
       }
+      link.addEventListener('click', function (event) {
+        if (!event.metaKey && !event.ctrlKey) closePalette();
+      });
       link.addEventListener('mouseenter', function () {
         selectResult(index, false);
       });
@@ -302,17 +348,34 @@
       input.setAttribute('aria-activedescendant', 'search-result-' + selectedIndex);
     }
 
-    function render() {
-      if (!isOpen()) return;
+    function retryMessage(text) {
+      status.textContent = text + ' ';
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.textContent = '重试';
+      retry.addEventListener('click', function () {
+        input.focus();
+        sectionsError = false;
+        if (loadError) loadIndex();
+        else render();
+      });
+      const archive = document.createElement('a');
+      archive.href = base + '/archive/';
+      archive.textContent = '浏览归档';
+      status.append(retry, '　', archive);
+    }
+
+    function render(preserveSelection = false) {
+      if (!isOpen() || composing) return;
+      const active = preserveSelection && currentResults[selectedIndex];
+      const focused = resultList.contains(document.activeElement);
       resultList.replaceChildren();
       input.removeAttribute('aria-activedescendant');
+      input.setAttribute('aria-expanded', 'false');
+      currentResults = [];
       selectedIndex = -1;
       if (loadError) {
-        status.textContent = '';
-        const message = document.createElement('p');
-        message.className = 'search-empty';
-        message.textContent = '搜索暂时不可用，请稍后重试。';
-        resultList.appendChild(message);
+        retryMessage('搜索暂时不可用。');
         return;
       }
       if (!posts) {
@@ -320,19 +383,27 @@
         return;
       }
       const terms = termsFor(input.value);
+      if (terms.length) loadSections();
       currentResults = terms.length ? rankedResults(terms) : posts.slice(0, 5);
-      status.textContent = terms.length ? currentResults.length + ' 篇结果' : '最近文章';
+      if (!terms.length) status.textContent = '最近文章';
+      else if (sectionsError) retryMessage('全文加载失败，仅搜索标题、标签和摘要。');
+      else if (sectionsLoading) status.textContent = '正在检索全文…';
+      else status.textContent = currentResults.length === 20 ? '显示前 20 条结果' : currentResults.length + ' 条结果';
       if (!currentResults.length) {
+        if (sectionsLoading) return;
         const message = document.createElement('p');
         message.className = 'search-empty';
-        message.textContent = '没有找到相关文章，换个关键词试试。';
+        message.textContent = '没有找到相关文章，试试题号、标签或章节名。';
         resultList.appendChild(message);
         return;
       }
+      input.setAttribute('aria-expanded', 'true');
       currentResults.forEach(function (post, index) {
         addResult(post, index, terms);
       });
-      selectResult(0, false);
+      const retained = active ? currentResults.findIndex(post => post.url.split('#')[0] === active.url.split('#')[0]) : -1;
+      selectResult(Math.max(0, retained), false);
+      if (focused) resultList.children[selectedIndex].focus();
     }
 
     function typingInField(target) {
@@ -351,9 +422,12 @@
       if (event.target === palette) closePalette();
     });
     closeButton.addEventListener('click', closePalette);
-    input.addEventListener('input', render);
+    input.addEventListener('compositionstart', () => { composing = true; });
+    input.addEventListener('compositionend', () => { composing = false; render(); });
+    input.addEventListener('input', () => render());
 
     document.addEventListener('keydown', function (event) {
+      if (event.isComposing || composing || document.querySelector('dialog[open], .image-zoom-overlay')) return;
       const shortcut = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
       if (shortcut || (!isOpen() && event.key === '/' && !event.metaKey && !event.ctrlKey &&
         !event.altKey && !typingInField(event.target))) {
@@ -371,7 +445,7 @@
         selectResult(selectedIndex + (event.key === 'ArrowDown' ? 1 : -1), true);
       } else if (event.key === 'Enter' && event.target === input && selectedIndex >= 0) {
         event.preventDefault();
-        window.location.assign(currentResults[selectedIndex].url);
+        resultList.children[selectedIndex].click();
       } else if (event.key === 'Tab') {
         const focusable = Array.from(dialog.querySelectorAll('button, input, a[href]')).filter(isUsableFocusTarget);
         const first = focusable[0];

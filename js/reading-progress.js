@@ -1,31 +1,29 @@
 (function () {
   'use strict';
-
-  function init() {
-    const bar = document.getElementById('reading-progress');
-    const entry = document.querySelector('.posts .entry');
-    if (!bar || !entry) return;
-
-    let frameRequested = false;
-    function update() {
-      const top = entry.getBoundingClientRect().top + window.scrollY;
-      const bottom = entry.getBoundingClientRect().bottom + window.scrollY;
-      const distance = Math.max(1, bottom - top - window.innerHeight);
-      const progress = Math.min(1, Math.max(0, (window.scrollY - top) / distance));
-      bar.style.width = (progress * 100).toFixed(2) + '%';
-      frameRequested = false;
-    }
-    function requestUpdate() {
-      if (!frameRequested) {
-        frameRequested = true;
-        requestAnimationFrame(update);
-      }
-    }
-    window.addEventListener('scroll', requestUpdate, { passive: true });
-    window.addEventListener('resize', requestUpdate);
-    requestUpdate();
+  const bar = document.getElementById('reading-progress');
+  const entry = document.querySelector('.posts .entry');
+  if (!bar || !entry) return;
+  const header = document.querySelector('.site-mast');
+  const tools = document.querySelector('.reader-tools');
+  let scheduled = false;
+  function update() {
+    scheduled = false;
+    const rect = entry.getBoundingClientRect();
+    const inset = header.offsetHeight + (window.innerWidth <= 992 ? tools.offsetHeight : 0);
+    const distance = Math.max(1, rect.height - window.innerHeight + inset);
+    const fraction = Math.min(1, Math.max(0, (inset - rect.top) / distance));
+    bar.style.transform = 'scaleX(' + fraction + ')';
+    document.dispatchEvent(new Event('reading-layout'));
   }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  function requestUpdate() {
+    if (!scheduled) {
+      scheduled = true;
+      window.requestAnimationFrame(update);
+    }
+  }
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', requestUpdate);
+  window.addEventListener('pageshow', requestUpdate);
+  if ('ResizeObserver' in window) new ResizeObserver(requestUpdate).observe(entry);
+  requestUpdate();
 })();

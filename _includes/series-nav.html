@@ -1,0 +1,30 @@
+{%- assign prev_step = step | minus: 2 -%}
+{%- assign previous_post = nil -%}
+{%- assign next_post = nil -%}
+{%- for candidate in site.posts -%}
+  {%- if step > 1 and candidate.path == current_series.paths[prev_step] -%}
+    {%- assign previous_post = candidate -%}
+  {%- endif -%}
+  {%- if candidate.path == current_series.paths[step] -%}
+    {%- assign next_post = candidate -%}
+  {%- endif -%}
+{%- endfor -%}
+<nav class="post-pagination series-pagination" aria-label="专题阅读顺序">
+  {% if previous_post %}
+    <a class="post-pagination__card" rel="prev" href="{{ previous_post.url | relative_url }}">
+      <span class="post-pagination__label">← 专题上一篇</span>
+      <span class="post-pagination__title">{{ previous_post.title | escape }}</span>
+    </a>
+  {% endif %}
+  {% if next_post %}
+    <a class="post-pagination__card" rel="next" href="{{ next_post.url | relative_url }}">
+      <span class="post-pagination__label">专题下一篇 →</span>
+      <span class="post-pagination__title">{{ next_post.title | escape }}</span>
+    </a>
+  {% else %}
+    <a class="post-pagination__card" href="{{ '/series/' | append: current_series.slug | append: '/' | relative_url }}">
+      <span class="post-pagination__label">已读到最后一篇</span>
+      <span class="post-pagination__title">回到{{ current_series.name | escape }}专题</span>
+    </a>
+  {% endif %}
+</nav>

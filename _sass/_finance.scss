@@ -120,7 +120,7 @@
 @media print {
   .finance-page {
     &, .finance-course { color: #111; background: white; }
-    .site-sidebar, .floating-buttons, .mobile-topbar, .site-footer, .gap-controls, nav, .fc-scene { display: none !important; }
+    .site-mast, #back-to-top, .site-footer, .gap-controls, nav, .fc-scene { display: none !important; }
     .wrapper-content { margin: 0; padding: 0; }
     .finance-course section, .finance-course .formula, .finance-course .fc-cover, .finance-course details, .finance-course .panel, .finance-course .grid article { background: transparent; color: #111; border: none; padding: 0; }
     .finance-course * { color: #111 !important; }

@@ -82,3 +82,5 @@ body.search-open { overflow: hidden; }
   .search-dialog { max-height: calc(100dvh - 2 * var(--space-4)); }
   .search-dialog__header { padding: var(--space-3) var(--space-4); }
 }
+.search-result__chapter { color: var(--accent); overflow-wrap: anywhere; }
+.search-dialog__status button { padding: var(--space-2); background: none; border: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }

@@ -9,7 +9,7 @@ comments: true
 author: zempty
 ---
 
-# LeetCode 121: 买卖股票的最佳时机
+<div class="legacy-anchor" id="leetcode-121-买卖股票的最佳时机"></div>
 
 ## 题目描述
 

@@ -4,9 +4,9 @@
 @import "base";
 @import "prose";
 @import "layout";
-@import "sidebar";
 @import "home";
 @import "tags-archive";
+@import "catalog";
 @import "post";
 @import "search";
 @import "highlights";
@@ -15,8 +15,7 @@
 @import "finance";
 
 @media (prefers-reduced-motion: reduce) {
-  .featured-card, .post-card, .floating-buttons button, .icon-button, .site-sidebar,
-  .wrapper-content, .sidebar-overlay, .site-footer, .topbar-button, .tag-cloud__link,
+  .icon-button, .tag-cloud__link,
   .search-dialog, .search-result { transition: none; }
   .featured-card:hover, .post-card:hover, .floating-buttons button:hover { transform: none; }
   .tag-section:target { animation: none; }

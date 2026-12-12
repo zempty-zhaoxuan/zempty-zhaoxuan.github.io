@@ -1,0 +1,14 @@
+---
+layout: default
+title: 专题导读
+---
+<section class="catalog">
+  <header class="catalog-head"><h1>专题导读</h1></header>
+  {% for series in site.data.catalog.series %}
+    <section class="series-card">
+      <div class="series-kicker">专题 {{ forloop.index | prepend: '0' | slice: -2, 2 }}　·　{{ series.paths.size }} 篇</div>
+      <h2><a href="{{ '/series/' | append: series.slug | append: '/' | relative_url }}">{{ series.name | escape }} <span aria-hidden="true">→</span></a></h2>
+      <p>{{ series.intro | escape }}</p>
+    </section>
+  {% endfor %}
+</section>

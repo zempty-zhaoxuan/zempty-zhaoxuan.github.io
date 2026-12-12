@@ -5,36 +5,20 @@
   {% include head.html %}
   <body{% if course_page %} class="finance-page"{% endif %}>
     <a class="skip-link" href="#main">跳到正文</a>
-    <header class="mobile-topbar">
-      <a class="mobile-brand topbar-brand" href="{{ '/' | relative_url }}">{{ site.name }}</a>
-      <div class="mobile-topbar-actions topbar-actions">
-        <button class="icon-button topbar-search topbar-button" type="button" data-search-open aria-haspopup="dialog" aria-label="搜索文章" title="搜索文章">
-          {% include icons.html name='search' %}
-        </button>
-        <button class="icon-button topbar-theme topbar-button" id="mobile-theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
-          {% include icons.html name='moon' %}{% include icons.html name='sun' %}
-        </button>
-        <button id="menu-toggle" class="icon-button topbar-button" type="button" aria-controls="site-sidebar" aria-expanded="false" aria-label="打开菜单" title="打开菜单">
-          {% include icons.html name='menu' %}
-        </button>
-      </div>
-    </header>
-
-    <div id="sidebar-overlay" class="sidebar-overlay" aria-hidden="true" hidden></div>
     {% include nav.html %}
 
-    <main id="main" tabindex="-1" class="wrapper-content{% if page.toc == true %} withtoc{% endif %}">
+    <main id="main" tabindex="-1" class="wrapper-content{% if paginator %} home-main{% elsif page.layout == 'post' %} article-main{% endif %}">
       <div class="container">{{ content }}</div>
     </main>
 
     <footer class="site-footer">{% include footer.html %}</footer>
+    <button id="back-to-top" class="icon-button" type="button" aria-label="返回顶部" title="返回顶部" hidden>{% include icons.html name='up' %}</button>
+    {% unless course_page %}
+      <div class="notice" role="status" aria-live="polite" id="reading-notice"></div>
+      <script src="{{ '/js/bookmarks.js' | relative_url }}" defer></script>
+    {% endunless %}
 
-    <div class="floating-buttons">
-      <button id="back-to-top" class="icon-button" type="button" aria-label="返回顶部" title="返回顶部" hidden>{% include icons.html name='up' %}</button>
-      <button id="sidebar-toggle" class="icon-button" type="button" aria-label="进入专注模式" title="进入专注模式" aria-expanded="true" aria-controls="site-sidebar">{% include icons.html name='panel' %}</button>
-    </div>
-
-    {% unless course_page %}{% include analytics.html %}{% endunless %}
+    {% unless course_page or page.saved_list %}{% include analytics.html %}{% endunless %}
     <script src="{{ '/js/theme-switcher.js' | relative_url }}" defer></script>
     <script src="{{ '/js/layout.js' | relative_url }}" defer></script>
     <script src="{{ '/js/search.js' | relative_url }}" defer></script>
@@ -47,7 +31,7 @@
     {% endif %}
     {% if course_page %}
       {% if page.widget == 'gap' %}<script src="{{ '/js/finance-gap.js' | relative_url }}" defer></script>{% endif %}
-    {% else %}
+    {% elsif page.saved_list != true %}
       <script src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" defer></script>
     {% endif %}
   </body>

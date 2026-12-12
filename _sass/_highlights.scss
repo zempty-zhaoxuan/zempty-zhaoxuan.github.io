@@ -11,11 +11,14 @@
 .highlight .ge { font-style: italic; }
 .highlight .gs, .highlight .gh, .highlight .gu { font-weight: 700; }
 .highlight .lineno, .highlight .line-numbers { display: none; }
-.posts .entry pre { padding-top: var(--space-12); }
-.code-block-wrapper { position: relative; max-width: 100%; margin: 0; }
-.entry > .code-block-wrapper { margin: 0 0 1.4em; }
-.code-block-wrapper .highlight { margin: 0; }
-.posts .entry .code-block-wrapper pre { margin: 0; padding-top: var(--space-12); padding-right: var(--space-12); }
-.code-language { position: absolute; top: var(--space-2); left: var(--space-3); z-index: 1; color: var(--text-muted); font: .72rem/1.5 var(--font-mono); }
-.copy-code-button { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 1; min-width: 52px; padding: var(--space-1) var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-muted); font-size: .72rem; line-height: 1.5; }
-.copy-code-button:hover, .copy-code-button.copied { color: var(--accent); border-color: var(--accent); }
+.code-block-wrapper { max-width: 100%; margin: 0; background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); }
+.entry > .code-block-wrapper { margin-bottom: 1.4em; }
+.code-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; padding: 0 10px; color: var(--text-muted); border-bottom: 1px solid var(--border); font-size: .8125rem; }
+.code-language { font-family: var(--font-mono); overflow-wrap: anywhere; margin-right: auto; }
+.code-controls button { border: 0; background: transparent; color: inherit; min-width: 44px; min-height: 44px; padding: 0 6px; }
+.code-controls button:hover, .code-controls button[aria-pressed="true"], .code-controls button.copied { color: var(--accent); text-decoration: underline; }
+.posts .entry .code-block-wrapper pre { margin: 0; padding: 16px 20px; border: 0; tab-size: 4; }
+.posts .entry .wrapped pre, .posts .entry .wrapped pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+@include phone-only {
+  .posts .entry .code-block-wrapper pre { padding: 14px; font-size: 13px; }
+}

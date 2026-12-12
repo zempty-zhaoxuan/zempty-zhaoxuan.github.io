@@ -4,7 +4,7 @@ title: "LeetCode 875｜Koko 吃香蕉：二分查找最小可行速度全解析"
 date: "2025-09-03"
 toc: true
 excerpt: "全面解析 LeetCode 875 Koko 吃香蕉：单调性与二分搜索的建模、两种实现（递归与迭代）、整除上取整公式、边界不变量与正确性证明、复杂度与易错点。"
-tags: [Algorithm, BinarySearch, Java, 算法, 题解]
+tags: [二分查找, Java, 算法, 题解]
 comments: true
 author: zempty
 ---

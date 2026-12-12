@@ -1,5 +1,6 @@
 ---
 layout: post
+topic: tools
 title: Final Cut Pro 学习笔记
 date: 2023-03-26
 toc: true

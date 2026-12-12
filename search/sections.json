@@ -1,0 +1,23 @@
+---
+layout: null
+sitemap: false
+---
+{
+  {%- for post in site.posts -%}
+    {{ post.url | relative_url | jsonify }}: [
+    {%- assign blocks = post.content | replace: '<h2 ', '<!--chapter-boundary--><h2 ' | replace: '<h3 ', '<!--chapter-boundary--><h3 ' | split: '<!--chapter-boundary-->' -%}
+    {%- for block in blocks -%}
+      {%- assign opening = block | split: '>' | first -%}
+      {%- assign level = opening | slice: 0, 3 -%}
+      {%- assign anchor = '' -%}
+      {%- assign heading = '' -%}
+      {%- if level == '<h2' or level == '<h3' -%}
+        {%- assign parts = opening | split: 'id="' -%}
+        {%- if parts.size > 1 -%}{%- assign anchor = parts[1] | split: '"' | first -%}{%- endif -%}
+        {%- assign heading = block | split: '</h' | first | strip_html | strip -%}
+      {%- endif -%}
+      [{{ anchor | jsonify }},{{ heading | jsonify }},{{ block | strip_html | strip | jsonify }}]{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+    ]{% unless forloop.last %},{% endunless %}
+  {%- endfor -%}
+}
