@@ -7,7 +7,8 @@ alwaysApply: false
 
 ### 创建与归类
 
-- 先读 `_tools/WRITING.md`。用 `./create_blog_post.sh --list` 查看可选标签和专题。
+- 先读 `README.md` 和 `_tools/WRITING.md`。用 `./create_blog_post.sh --list` 查看主题、标签、专题、财商课模块和空位。
+- 财商系统课使用 `./create_blog_post.sh --non-interactive --finance 2 --topics "家庭预算,现金流" --summary "一句话摘要" "标题"`，将 2 换成对应课号。保留 `_finance/lNNN.md`、`layout: finance` 和整数 `lesson_no`。阶段和模块由 `_data/finance_map.json` 推导。课程正文用 Markdown，普通文章的标签、专题和摘要规则仅适用于 `_posts/`。
 - 使用 `./create_blog_post.sh --non-interactive --slug short-english-slug --tags "Java,高并发" --excerpt "一句话摘要" "中文标题"` 创建文章，日期默认为当天。脚本负责生成 `_posts/YYYY-MM-DD-slug.md`，不要覆盖旧稿或重命名已发布文件。
 - 保留脚本生成的文章头。标签建议 2–5 个，优先使用标准写法。`_data/catalog.yml` 决定主题与标签别名。通常省略 `topic`，歧义时用 `--topic` 指定 `algorithm`、`development`、`tools` 或 `essays`。
 - 需要明确阅读顺序时用 `--series git` 或 `--series binary-search`，随后核对配置里的文件顺序。普通文章不必加专题。

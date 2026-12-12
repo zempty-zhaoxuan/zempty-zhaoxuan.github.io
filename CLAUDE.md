@@ -10,7 +10,8 @@ Personal Chinese-language Jekyll blog ("zempty 笔记") hosted on GitHub Pages a
 
 ### Blog Development
 - Create a post with `./create_blog_post.sh "中文标题"`. For unattended writing use `./create_blog_post.sh --non-interactive --slug short-english-slug --tags "Java,高并发" --excerpt "一句话摘要" "中文标题"`. See [the author guide](_tools/WRITING.md).
-- List topics, tags and series with `./create_blog_post.sh --list`. Check content with `./create_blog_post.sh --check`, then run `./check_blog.sh` for a temporary Pages build.
+- List topics, tags, series and lesson ranges with `./create_blog_post.sh --list`. Check a file's placement with `./create_blog_post.sh --check <path>`, then run `./check_blog.sh` for a temporary Pages build.
+- Create a finance lesson with `./create_blog_post.sh --finance 2 "标题"` or use `next` for the first free slot. See [the routing rules](README.md). Use the generated `_finance/lNNN.md` filename and numeric `lesson_no`. The template derives the stage and module from `_data/finance_map.json`. Use `topics` and `summary` for search.
 - **Compile SASS**: `./compile_sass.sh` (compiles `style.scss` to `style.css`; uses `sass` on PATH, falls back to `npx sass`)
 - **Local development**: `bundle exec jekyll serve` / `bundle exec jekyll build`
 
@@ -51,8 +52,8 @@ Run `ruby _tools/test_authoring.rb` for isolated CLI tests and `./check_blog.sh`
 - Kramdown uses GFM and Rouge highlighting, with line numbers disabled.
 - `tags/index.html` and `archive/index.html` provide the tag and archive pages.
 
-### Front Matter Requirements
-All posts must include:
+### Front Matter for ordinary posts
+Use this template for files in `_posts/`. Finance lessons have a separate [template](README.md).
 ```yaml
 ---
 layout: post

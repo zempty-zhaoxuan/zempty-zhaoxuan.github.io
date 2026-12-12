@@ -1,20 +1,39 @@
 ---
 layout: default
 ---
-<article class="finance-course" data-lesson="{{ page.lesson_key }}">
+{% for stage in site.data.finance_map %}
+  {% for unit in stage.modules %}
+    {% if page.lesson_no >= unit.from and page.lesson_no <= unit.to %}
+      {% assign lesson_module = unit %}
+      {% break %}
+    {% endif %}
+  {% endfor %}
+  {% if lesson_module %}{% break %}{% endif %}
+{% endfor %}
+<article class="finance-course" data-lesson="{{ page.slug | upcase }}" data-module="{{ lesson_module.num }}">
   <header class="fc-lesson-head">
     <div class="fc-lesson-meta">
-      <small><a href="{{ '/finance/' | relative_url }}">← 财商课</a><span>模块 {{ page.module_no }} · {{ page.module_title | escape }}</span><span>{{ page.lesson_key }}</span></small>
+      <small><a href="{{ '/finance/' | relative_url }}">← 财商课</a><span>模块 {{ lesson_module.num }} · {{ lesson_module.title | split: '：' | first | escape }}</span><span>{{ page.slug | upcase }}</span></small>
       {% include bookmark.html post=page %}
     </div>
     {% assign headline = page.question | default: page.title | split: '，' %}
     <h1>{% for part in headline %}<span>{{ part | escape }}{% unless forloop.last %}，{% endunless %}</span>{% endfor %}</h1>
     {% if page.question %}<p>{{ page.title | escape }}</p>{% endif %}
-    <p class="fc-dim">{{ page.level }} · {{ page.kind }}　/　阅读约 {{ page.minutes }} 分钟　/　动手约 {{ page.practice }} 分钟</p>
-    <nav aria-label="本课速览">
-      {% for link in page.shortcuts %}<a class="fc-pill" href="#{{ link.id }}">{{ link.text | escape }}</a>{% endfor %}
-    </nav>
+    <p class="fc-dim fc-facts">
+      <span>{{ page.level | escape }} · {{ page.kind | escape }}</span>
+      <span>阅读约 {{ page.minutes }} 分钟</span>
+      {% if page.practice and page.practice > 0 %}<span>动手约 {{ page.practice }} 分钟</span>{% endif %}
+    </p>
+    {% if page.shortcuts.size > 0 %}
+      <nav aria-label="本课速览">
+        {% for link in page.shortcuts %}<a class="fc-pill" href="#{{ link.id | escape }}">{{ link.text | escape }}</a>{% endfor %}
+      </nav>
+    {% endif %}
   </header>
-  {{ content }}
+  {% if content contains '<section' %}
+    {{ content }}
+  {% else %}
+    <section class="fc-body">{{ content }}</section>
+  {% endif %}
   {% include finance/lesson-nav.html %}
 </article>

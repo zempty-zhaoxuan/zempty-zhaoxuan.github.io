@@ -1,11 +1,11 @@
 {%- assign item = include.post -%}
-<article class="post-card"{% if item.collection == 'finance' %} data-lesson="{{ item.lesson_key | escape }}"{% endif %}>
+<article class="post-card"{% if item.collection == 'finance' %} data-lesson="{{ item.slug | upcase }}"{% endif %}>
   <div class="post-card__meta">
     {% if item.collection == 'finance' %}
       {% assign minutes = item.minutes %}
       {% assign summary = item.summary %}
       <a class="topic-link" href="{{ '/finance/' | relative_url }}">财商课</a>
-      <span>第 {{ item.lesson_key | remove_first: 'L' | escape }} 课</span>
+      <span>第 {{ item.slug | remove_first: 'l' }} 课</span>
     {% else %}
       {% include post-info.html post=item %}
       {% assign minutes = item.content | strip_html | strip_newlines | size | plus: 399 | divided_by: 400 | at_least: 1 %}

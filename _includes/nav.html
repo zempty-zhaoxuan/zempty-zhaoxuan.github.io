@@ -14,8 +14,17 @@
 <header class="site-mast">
   <div class="mast-inner">
     <a class="site-brand" href="{{ '/' | relative_url }}" aria-label="{{ site.name | escape }}首页">
-      <svg viewBox="0 0 36 38" fill="currentColor" aria-hidden="true"><path d="M3 6 31 1l-2 7L13 25l15-3-1 6-26 5 2-7L19 9 2 12Z"/><path d="m8 35 23-4 2-13-3 2-1 9-19 4Z" opacity=".63"/></svg>
-      <b>{{ site.name | split: ' ' | first }}</b><span>{{ site.name | split: ' ' | shift | join: ' ' }}</span>
+      {% assign brand = site.name | split: ' ' %}
+      {% assign initial = brand.first | slice: 0 | downcase %}
+      <b>
+        {%- if initial == 'z' -%}
+          <svg viewBox="0 0 34 38" fill="currentColor" aria-hidden="true"><path d="M3 6 31 1l-2 7L13 25l15-3-1 6-26 5 2-7L19 9 2 12Z"/><path d="m8 35 23-4 2-13-3 2-1 9-19 4Z" opacity=".63"/></svg>
+          {{- brand.first | slice: 1, brand.first.size | escape -}}
+        {%- else -%}
+          {{- brand.first | escape -}}
+        {%- endif -%}
+      </b>
+      <span>{{ brand | shift | join: ' ' | escape }}</span>
     </a>
     <nav class="desktop-links" aria-label="主导航">{{ main_links }}</nav>
     <div class="mast-actions">
