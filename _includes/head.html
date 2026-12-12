@@ -1,31 +1,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#fbfbfa">
-  <script>
-    (function () {
-      var theme = null;
-      try {
-        var stored = localStorage.getItem('theme');
-        var legacy = localStorage.getItem('theme-preference');
-        var normalize = function (value) {
-          if (value === 'light' || value === 'light-theme') return 'light';
-          if (value === 'dark' || value === 'dark-theme') return 'dark';
-          return null;
-        };
-        theme = normalize(stored) || normalize(legacy);
-        if (theme && (stored !== theme || legacy !== null)) {
-          localStorage.setItem('theme', theme);
-          localStorage.removeItem('theme-preference');
-        }
-      } catch (e) { /* Storage can be unavailable in private browsing. */ }
-      if (!theme) {
-        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      }
-      document.documentElement.classList.add(theme + '-theme');
-      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#111315' : '#fbfbfa';
-    })();
-  </script>
+  <meta name="theme-color" content="#fcfcf9">
   <title>{% if page.title %}{{ page.title | escape }} – {{ site.name | escape }}{% else %}{{ site.name | escape }} – {{ site.description | escape }}{% endif %}</title>
 
   {% include meta.html %}
@@ -36,8 +12,10 @@
   {% else %}
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://giscus.app https://busuanzi.ibruce.info; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src https://giscus.app; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://busuanzi.ibruce.info; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests">
 
+  {% unless page.saved_list %}
   <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
   <link rel="preconnect" href="https://www.google-analytics.com" crossorigin>
+  {% endunless %}
 
   {% endif %}
   <meta name="base-url" content="{{ site.baseurl }}" />
@@ -46,6 +24,8 @@
   <meta http-equiv="X-XSS-Protection" content="1; mode=block">
   <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
 
+  {% if page.saved_list %}<meta name="robots" content="noindex, nofollow">{% endif %}
+  <script src="{{ '/js/appearance.js' | relative_url }}"></script>
   <link rel="stylesheet" href="{{ '/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   <link
     rel="alternate"
@@ -56,6 +36,6 @@
   {% if course_page %}
   <link rel="icon" href="{{ '/finance/book.svg' | relative_url }}" type="image/svg+xml">
   {% else %}
-  <link rel="shortcut icon" href="{{ site.favicon }}" />
+  <link rel="icon" href="{{ site.favicon | relative_url }}" type="image/svg+xml">
   {% endif %}
 </head>

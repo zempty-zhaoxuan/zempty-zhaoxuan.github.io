@@ -1,0 +1,27 @@
+<aside class="reader-tools{% unless show_toc %} reader-tools--simple{% endunless %}" aria-label="阅读工具">
+  {% if show_toc %}
+    <details class="post-toc" data-disclosure>
+      <summary>
+        {% include icons.html name='series' %}
+        <span>目录</span>
+        <span class="current-chapter"></span>
+      </summary>
+      {% include toc.html html=content %}
+    </details>
+  {% else %}
+    <span class="tools-label">阅读设置</span>
+  {% endif %}
+  <details class="size-picker" data-disclosure hidden>
+    <summary class="icon-button" aria-label="设置正文字号" title="设置正文字号">Aa</summary>
+    <div class="reading-popup">
+      <strong>正文字号</strong>
+      <div role="group" aria-label="正文字号">
+        <button type="button" data-size="small">小</button>
+        <button type="button" data-size="standard">标准</button>
+        <button type="button" data-size="large">大</button>
+      </div>
+      <p>{{ site.description }}</p>
+      <small role="status"></small>
+    </div>
+  </details>
+</aside>

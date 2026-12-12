@@ -1,0 +1,53 @@
+# 仅用于 0171af5 评审快照。日常发文请修改 _data/catalog.yml。
+topics:
+  - {id: essays, name: 随笔, tags: [随笔, 学习, 手机拍照, 投资]}
+  - {id: tools, name: 工具, tags: [git, IDE, tools, 效率工具, Claude]}
+  - {id: algorithm, name: 算法, tags: [Algorithm, 算法, LeetCode, leetcode]}
+  - {id: development, name: 开发, tags: [java, Java, backend, 博客]}
+  - {id: essays, name: 随笔, tags: [生活, 思考总结]}
+overrides:
+  "_posts/2022-03-26-finalcutpro学习笔记.md": tools
+  "_posts/2024-04-03-Cursor 或者 VSCode 中无法运行 java单元测试.md": development
+
+aliases:
+  java: Java
+  leetcode: LeetCode
+  BinarySearch: 二分查找
+  Binary Search: 二分查找
+  DataStructure: 数据结构
+  Data Structure: 数据结构
+  Algorithm: 算法
+  git: Git
+  String: 字符串
+  字符串处理: 字符串
+  Greedy: 贪心算法
+  TwoPointers: 双指针
+  Productivity: 生产力
+
+# 只在评审副本中纠正。原文暂不动。
+remove_tags:
+  "_posts/2025-04-15-有序数组中保留重复k个元素.md": [Binary Search]
+  "_posts/2025-04-16-题解leetcode32.md": [Binary Search]
+
+series:
+  - name: 二分查找
+    slug: binary-search
+    intro: 先读模板与左右边界，再练区间、旋转数组、二分答案和两个数组的中位数。
+    short: 从模板到题解
+    paths:
+      - _posts/2025-08-18-binary-search-comprehensive-guide.md
+      - _posts/2025-04-08-二分查找算法分析.md
+      - _posts/2025-08-26-leetcode-34-search-range-analysis.md
+      - _posts/2025-08-18-leetcode-33-search-in-rotated-sorted-array-analysis.md
+      - _posts/2025-08-26-leetcode-153-find-min-rotated-array-analysis.md
+      - _posts/2025-09-03-leetcode-875-koko-eating-bananas-analysis.md
+      - _posts/2025-09-05-leetcode-1011-capacity-to-ship-packages-within-d-days-.md
+      - _posts/2025-09-01-leetcode-4-median-of-two-sorted-arrays-analysis.md
+  - name: Git 工作流
+    slug: git
+    intro: 先把多个分支同时用起来，再练习撤销更改和管理子模块。
+    short: 日常开发实战
+    paths:
+      - _posts/2025-08-11-git-worktree-practical-guide.md
+      - _posts/2025-08-12-git-restore-reset-revert-complete-guide.md
+      - _posts/2022-03-27-git submodule 用法总结.md

@@ -5,53 +5,13 @@ alwaysApply: false
 ---
 ## 博客文章创建指南 (Blog Post Creation Guide)
 
-### 文件命名与位置
+### 创建与归类
 
-- **位置**: 所有博客文章必须保存在 `_posts` 目录下
-- **文件名格式**: `YYYY-MM-DD-your-title-here.md`
-  - 日期: 使用 `./create_blog_post.sh` 脚本自动生成
-  - 标题部分: 仅使用小写英文字母、数字和连字符，不使用中文
-  - 示例: `2025-04-25-leetcode-189-rotate-array-analysis.md`
-
-### 创建方法
-
-推荐使用提供的脚本创建新文章:
-```bash
-./create_blog_post.sh "Your Blog Post Title"
-```
-
-或指定日期:
-```bash
-./create_blog_post.sh -d YYYY-MM-DD "Your Blog Post Title"
-```
-
-### Front Matter 配置
-
-每篇文章顶部必须包含以下 Front Matter:
-
-```yaml
----
-layout: post
-title: "文章标题" # 支持中英文，最大100字符
-date: "YYYY-MM-DD" # 创建日期
-toc: true # 自动生成目录
-excerpt: "文章摘要" # 必填，简要介绍文章内容
-tags: [标签1, 标签2] # 根据文章内容总结标签
-comments: true
-author: zempty
----
-```
-
-### 标签列表
-
-可以参考以下预设标签(请保持大小写一致):
-- 根据文章内容提炼总结标签；
-- 技术相关参考: `java`, `Java`, `git`, `backend`, `高并发`, `IDE`
-- 算法与数据结构参考: `Algorithm`, `BinarySearch`, `DataStructure`
-- 问题解决参考: `棘手问题`, `问题`
-- 财务与投资参考: `投资`, `股票`, `理财`
-- 其他: `软件`, `生活`, `随笔`, `思考总结`
-
+- 先读 `_tools/WRITING.md`。用 `./create_blog_post.sh --list` 查看可选标签和专题。
+- 使用 `./create_blog_post.sh --non-interactive --slug short-english-slug --tags "Java,高并发" --excerpt "一句话摘要" "中文标题"` 创建文章，日期默认为当天。脚本负责生成 `_posts/YYYY-MM-DD-slug.md`，不要覆盖旧稿或重命名已发布文件。
+- 保留脚本生成的文章头。标签建议 2–5 个，优先使用标准写法。`_data/catalog.yml` 决定主题与标签别名。通常省略 `topic`，歧义时用 `--topic` 指定 `algorithm`、`development`、`tools` 或 `essays`。
+- 需要明确阅读顺序时用 `--series git` 或 `--series binary-search`，随后核对配置里的文件顺序。普通文章不必加专题。
+- 引言后保留 `<!-- more -->`，正文用二、三级标题。写完运行 `./create_blog_post.sh --check` 和 `./check_blog.sh`，报告未通过项。未经授权不要提交或推送。
 
 ### 内容格式
 

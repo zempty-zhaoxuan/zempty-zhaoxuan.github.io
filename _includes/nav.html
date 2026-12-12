@@ -1,128 +1,40 @@
-<aside id="site-sidebar" class="site-sidebar wrapper-sidebar" aria-label="站点导航">
-  <div class="sidebar-inner">
-    <div class="sidebar-header">
-      <div class="sidebar-brand">
-        <a class="site-name" href="{{ '/' | relative_url }}">{{ site.name }}</a>
-        <p class="site-description">{{ site.description }}</p>
-      </div>
-      <button class="icon-button sidebar-theme-toggle" id="theme-toggle" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+{% capture main_links %}
+  {% for nav in site.navigation %}
+    {% assign target = nav.url | strip %}
+    {% if target == '/tags' %}{% continue %}{% endif %}
+    {% assign active = false %}
+    {% if target == '/' and paginator %}{% assign active = true %}
+    {% elsif target == '/finance/' and course_page %}{% assign active = true %}
+    {% elsif target == '/series/' and page.url contains '/series/' %}{% assign active = true %}
+    {% elsif target == '/archive' and page.url contains '/archive' %}{% assign active = true %}
+    {% elsif page.url == target %}{% assign active = true %}{% endif %}
+    <a href="{{ target | relative_url }}"{% if active %} aria-current="page"{% endif %}>{{ nav.name | escape }}</a>
+  {% endfor %}
+{% endcapture %}
+<header class="site-mast">
+  <div class="mast-inner">
+    <a class="site-brand" href="{{ '/' | relative_url }}" aria-label="{{ site.name | escape }}首页">
+      <svg viewBox="0 0 36 38" fill="currentColor" aria-hidden="true"><path d="M3 6 31 1l-2 7L13 25l15-3-1 6-26 5 2-7L19 9 2 12Z"/><path d="m8 35 23-4 2-13-3 2-1 9-19 4Z" opacity=".63"/></svg>
+      <b>{{ site.name | split: ' ' | first }}</b><span>{{ site.name | split: ' ' | shift | join: ' ' }}</span>
+    </a>
+    <nav class="desktop-links" aria-label="主导航">{{ main_links }}</nav>
+    <div class="mast-actions">
+      <button hidden type="button" class="icon-button topbar-search" data-search-open aria-haspopup="dialog" aria-label="搜索文章与课程">
+        {% include icons.html name='search' %}<span>搜索</span><kbd aria-hidden="true">Ctrl K</kbd>
+      </button>
+      <a hidden class="icon-button saved-link" data-saved-link href="{{ '/saved/' | relative_url }}" title="稍后读" aria-label="稍后读"{% if page.saved_list %} aria-current="page"{% endif %}>{% include icons.html name='bookmark' %}</a>
+      <button hidden type="button" data-theme-toggle class="icon-button" aria-label="切换主题">
         {% include icons.html name='moon' %}{% include icons.html name='sun' %}
       </button>
-      <button class="icon-button sidebar-close" id="drawer-close" type="button" aria-label="关闭菜单">
-        {% include icons.html name='close' %}
-      </button>
-    </div>
-
-    <nav class="sidebar-nav" aria-label="主导航">
-      {% for nav in site.navigation %}
-        {% assign nav_path = nav.url | strip %}
-        {% assign is_external = false %}
-        {% if nav_path contains '://' %}{% assign is_external = true %}{% endif %}
-        {% assign is_active = false %}
-        {% if nav_path == '/' %}
-          {% if page.url == '/' or page.url == '/index.html' or page.url contains '/page' %}{% assign is_active = true %}{% endif %}
-        {% elsif nav_path == '/finance/' and page.url contains '/finance/' %}
-          {% assign is_active = true %}
-        {% elsif nav_path == '/tags' and page.url contains '/tags' %}
-          {% assign is_active = true %}
-        {% elsif nav_path == '/archive' and page.url contains '/archive' %}
-          {% assign is_active = true %}
-        {% elsif page.url == nav_path %}
-          {% assign is_active = true %}
-        {% endif %}
-        {% unless is_external %}{% assign nav_path = nav_path | relative_url %}{% endunless %}
-        <a class="nav-item{% if is_active %} active{% endif %}" href="{{ nav_path }}"{% if is_active %} aria-current="page"{% endif %}>
-          {% if nav.name == '首页' %}{% assign nav_icon = 'home' %}
-          {% elsif nav.name == '财商课' %}{% assign nav_icon = 'book' %}
-          {% elsif nav.name == '标签' %}{% assign nav_icon = 'tag' %}
-          {% elsif nav.name == '归档' %}{% assign nav_icon = 'archive' %}
-          {% else %}{% assign nav_icon = 'file' %}{% endif %}
-          {% include icons.html name=nav_icon %}
-          <span>{{ nav.name }}</span>
-        </a>
-      {% endfor %}
-    </nav>
-
-    <button class="sidebar-search-trigger" type="button" data-search-open aria-haspopup="dialog">
-      {% include icons.html name='search' %}
-      <span>搜索文章…</span>
-      <kbd>⌘K</kbd>
-    </button>
-    {% assign total_chars = 0 %}
-    {% for post in site.posts %}
-      {% assign text = post.content | strip_html | strip_newlines | replace: ' ', '' %}
-      {% assign total_chars = total_chars | plus: text.size %}
-    {% endfor %}
-    {% assign total_k = total_chars | plus: 500 | divided_by: 1000 %}
-    <div class="blog-stats" aria-label="博客统计">
-      <div class="stat-item"><strong class="stat-number">{{ site.posts.size }}</strong><span class="stat-label">文章</span></div>
-      <div class="stat-item"><strong class="stat-number">{{ site.tags.size }}</strong><span class="stat-label">标签</span></div>
-      <div class="stat-item"><strong class="stat-number">{{ total_k }}k</strong><span class="stat-label">字数</span></div>
-    </div>
-
-    <section class="popular-tags" aria-labelledby="popular-tags-title">
-      <h2 class="sidebar-section-title" id="popular-tags-title">热门标签</h2>
-      <div class="tag-cloud">
-        {% assign name_sorted_tags = site.tags | sort %}
-        {% assign shown_tags = 0 %}
-        {% assign post_total = site.posts.size %}
-        {% for count in (1..post_total) reversed %}
-          {% for tag in name_sorted_tags %}
-            {% if tag[1].size == count and shown_tags < 12 %}
-              <a class="tag-item" href="{{ '/tags/' | relative_url }}#{{ tag[0] | url_encode | replace: '+', '%20' }}">
-                <span class="tag-name">{{ tag[0] }}</span><span class="tag-count">{{ count }}</span>
-              </a>
-              {% assign shown_tags = shown_tags | plus: 1 %}
-            {% endif %}
-          {% endfor %}
-        {% endfor %}
-      </div>
-    </section>
-
-    <section class="recent-posts" aria-labelledby="recent-posts-title">
-      <h2 class="sidebar-section-title" id="recent-posts-title">最新文章</h2>
-      <ol class="recent-post-list">
-        {% for post in site.posts limit:5 %}
-          <li><a class="recent-post-item" href="{{ post.url | relative_url }}"><span class="post-title">{{ post.title }}</span><time class="post-date" datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%m-%d' }}</time></a></li>
-        {% endfor %}
-      </ol>
-    </section>
-
-    <div class="sidebar-footer">
-      <div class="social-links" aria-label="社交链接">
-        {% for social in site.footer-links %}
-          {% assign social_name = social[0] %}
-          {% assign social_value = social[1] | strip %}
-          {% assign social_url = '' %}
-          {% if social_value != '' and social_name != 'rss' %}
-            {% case social_name %}
-              {% when 'email' %}{% assign social_url = 'mailto:' | append: social_value %}
-              {% when 'github' %}{% assign social_url = 'https://github.com/' | append: social_value %}
-              {% when 'zhihu' %}{% assign social_url = 'https://www.zhihu.com/people/' | append: social_value %}
-              {% when 'weibo' %}{% assign social_url = 'https://weibo.com/' | append: social_value %}
-              {% when 'facebook' %}{% assign social_url = 'https://www.facebook.com/' | append: social_value %}
-              {% when 'flickr' %}{% assign social_url = 'https://www.flickr.com/photos/' | append: social_value %}
-              {% when 'instagram' %}{% assign social_url = 'https://www.instagram.com/' | append: social_value %}
-              {% when 'linkedin' %}{% assign social_url = 'https://www.linkedin.com/in/' | append: social_value %}
-              {% when 'pinterest' %}{% assign social_url = 'https://www.pinterest.com/' | append: social_value %}
-              {% when 'tumblr' %}{% assign social_url = 'https://' | append: social_value | append: '.tumblr.com/' %}
-              {% when 'youtube' %}{% assign social_url = 'https://www.youtube.com/' | append: social_value %}
-              {% when 'twitter' %}{% assign social_url = 'https://x.com/' | append: social_value %}
-              {% when 'behance' %}{% assign social_url = 'https://www.behance.net/' | append: social_value %}
-              {% when 'dribbble' %}{% assign social_url = 'https://dribbble.com/' | append: social_value %}
-              {% when 'stackoverflow' %}{% assign social_url = 'https://stackoverflow.com/' | append: social_value %}
-            {% endcase %}
-            {% if social_url != '' %}
-              {% assign social_icon = 'link' %}
-              {% if social_name == 'github' %}{% assign social_icon = 'github' %}
-              {% elsif social_name == 'email' %}{% assign social_icon = 'mail' %}{% endif %}
-              <a href="{{ social_url }}" aria-label="{{ social_name | capitalize }}" title="{{ social_name | capitalize }}"{% unless social_name == 'email' %} target="_blank" rel="noopener noreferrer"{% endunless %}>{% include icons.html name=social_icon %}</a>
-            {% endif %}
-          {% endif %}
-        {% endfor %}
-        <a href="{{ '/feed.xml' | relative_url }}" aria-label="RSS" title="RSS">{% include icons.html name='rss' %}</a>
-      </div>
-      <small>© {{ site.time | date: '%Y' }} {{ site.name }}</small>
+      <details class="nav-menu" data-disclosure>
+        <summary class="icon-button" aria-label="导航菜单">{% include icons.html name='menu' %}{% include icons.html name='close' %}</summary>
+        <nav aria-label="移动导航">
+          {{ main_links }}
+          <a hidden data-saved-link href="{{ '/saved/' | relative_url }}"{% if page.saved_list %} aria-current="page"{% endif %}>稍后读</a>
+          <a href="{{ '/tags/' | relative_url }}"{% if page.url == '/tags/' %} aria-current="page"{% endif %}>全部标签</a>
+          <a href="{{ '/about/' | relative_url }}">关于</a>
+        </nav>
+      </details>
     </div>
   </div>
-</aside>
+</header>

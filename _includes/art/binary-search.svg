@@ -1,0 +1,15 @@
+<svg class="book" viewBox="0 0 64 86" aria-hidden="true">
+<path fill="var(--book-2)" d="M0 0H64V86H0Z"/>
+<g fill="none" stroke="var(--book-ink)" stroke-width="1.5">
+<path d="M36 23L23 42L18 61M36 23L49 42L54 61M23 42L30 61M49 42L42 61"/>
+<circle cx="36" cy="23" r="3" fill="var(--book-2)"/>
+<circle cx="23" cy="42" r="3" fill="var(--book-2)"/>
+<circle cx="49" cy="42" r="3" fill="var(--sun)"/>
+<circle cx="18" cy="61" r="3" fill="var(--book-2)"/>
+<circle cx="30" cy="61" r="3" fill="var(--book-2)"/>
+<circle cx="42" cy="61" r="3" fill="var(--book-2)"/>
+<circle cx="54" cy="61" r="3" fill="var(--book-2)"/>
+</g>
+<path fill="var(--pine)" opacity=".32" d="M0 0H7V86H0Z"/>
+<path stroke="var(--book-ink)" opacity=".3" d="M8 0V86M1 84H64"/>
+</svg>

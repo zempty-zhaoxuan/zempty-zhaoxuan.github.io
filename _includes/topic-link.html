@@ -1,0 +1,3 @@
+{%- if topic_id -%}
+<a class="topic-link" href="{{ '/topics/' | append: topic_id | append: '/' | relative_url }}">{{ site.data.catalog.topics[topic_id] | escape }}</a>
+{%- endif -%}

@@ -1,10 +1,45 @@
 <div class="site-footer-inner">
-  {% if site.footer-text %}<span>{{ site.footer-text }}</span>{% endif %}
-  {% unless course_page %}
-  <span class="visitor-counts">
-    <span id="busuanzi_container_site_uv">访客 <span id="busuanzi_value_site_uv">—</span></span>
-    <span aria-hidden="true">·</span>
-    <span id="busuanzi_container_site_pv">访问 <span id="busuanzi_value_site_pv">—</span></span>
-  </span>
-  {% endunless %}
+  <div>
+    <span>© {{ site.time | date: '%Y' }} {{ site.name }}</span>
+    {% if site.footer-text %}<span>{{ site.footer-text }}</span>{% endif %}
+    {% unless course_page or page.saved_list %}
+      <span class="visitor-counts">
+        <span id="busuanzi_container_site_uv" style="display:none">访客 <span id="busuanzi_value_site_uv"></span></span>
+        <span id="busuanzi_container_site_pv" style="display:none">访问 <span id="busuanzi_value_site_pv"></span></span>
+      </span>
+    {% endunless %}
+  </div>
+  <nav class="footer-browse" aria-label="页尾导航">
+    {% for item in site.navigation %}<a href="{{ item.url | strip | relative_url }}">{{ item.name | escape }}</a>{% endfor %}
+    <a href="{{ '/' | relative_url }}#topics">按主题浏览</a>
+    <a href="{{ '/about/' | relative_url }}">关于</a>
+        {% for social in site.footer-links %}
+          {% assign social_name = social[0] %}
+          {% assign social_value = social[1] | strip %}
+          {% assign social_url = '' %}
+          {% if social_value != '' and social_name != 'rss' %}
+            {% case social_name %}
+              {% when 'email' %}{% assign social_url = 'mailto:' | append: social_value %}
+              {% when 'github' %}{% assign social_url = 'https://github.com/' | append: social_value %}
+              {% when 'zhihu' %}{% assign social_url = 'https://www.zhihu.com/people/' | append: social_value %}
+              {% when 'weibo' %}{% assign social_url = 'https://weibo.com/' | append: social_value %}
+              {% when 'facebook' %}{% assign social_url = 'https://www.facebook.com/' | append: social_value %}
+              {% when 'flickr' %}{% assign social_url = 'https://www.flickr.com/photos/' | append: social_value %}
+              {% when 'instagram' %}{% assign social_url = 'https://www.instagram.com/' | append: social_value %}
+              {% when 'linkedin' %}{% assign social_url = 'https://www.linkedin.com/in/' | append: social_value %}
+              {% when 'pinterest' %}{% assign social_url = 'https://www.pinterest.com/' | append: social_value %}
+              {% when 'tumblr' %}{% assign social_url = 'https://' | append: social_value | append: '.tumblr.com/' %}
+              {% when 'youtube' %}{% assign social_url = 'https://www.youtube.com/' | append: social_value %}
+              {% when 'twitter' %}{% assign social_url = 'https://x.com/' | append: social_value %}
+              {% when 'behance' %}{% assign social_url = 'https://www.behance.net/' | append: social_value %}
+              {% when 'dribbble' %}{% assign social_url = 'https://dribbble.com/' | append: social_value %}
+              {% when 'stackoverflow' %}{% assign social_url = 'https://stackoverflow.com/' | append: social_value %}
+            {% endcase %}
+            {% if social_url != '' %}
+              <a href="{{ social_url | escape }}">{% case social_name %}{% when 'email' %}邮箱{% when 'github' %}GitHub{% when 'zhihu' %}知乎{% else %}{{ social_name | capitalize }}{% endcase %}</a>
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+    <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
+  </nav>
 </div>

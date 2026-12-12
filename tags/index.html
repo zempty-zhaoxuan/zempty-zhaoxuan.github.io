@@ -4,55 +4,48 @@ title: 标签
 permalink: /tags/
 ---
 
-{% assign alphabetical_tags = site.tags | sort %}
-{% assign max_tag_count = 1 %}
-{% for tag in site.tags %}
-  {% if tag[1].size > max_tag_count %}{% assign max_tag_count = tag[1].size %}{% endif %}
-{% endfor %}
-
+{% include tag-index.html %}
 <div class="tags-page">
-  {% if site.tags.size == 0 %}
-    <p>暂无标签。</p>
-  {% else %}
-    <div class="tag-cloud" aria-label="标签云">
-      {% for count in (1..site.posts.size) reversed %}
-        {% for tag in alphabetical_tags %}
-          {% if tag[1].size == count %}
-            {% assign relative_count = count | times: 100 | divided_by: max_tag_count %}
-            {% assign tag_size = 1 %}
-            {% if relative_count >= 75 %}{% assign tag_size = 4 %}
-            {% elsif relative_count >= 50 %}{% assign tag_size = 3 %}
-            {% elsif relative_count >= 25 %}{% assign tag_size = 2 %}{% endif %}
-            <a class="tag-cloud__link tag-cloud__link--size-{{ tag_size }}" href="#{{ tag[0] | url_encode | replace: '+', '%20' }}">
-              <span>{{ tag[0] }}</span><span class="tag-cloud__count">{{ count }}</span>
-            </a>
-          {% endif %}
-        {% endfor %}
+  {% if display_tags.size == 0 %}<p>暂无标签。</p>{% endif %}
+  <div class="tag-cloud" aria-label="标签云">
+    {% for count in count_levels %}
+      {% for name in display_tags %}
+        {% if tag_counts[forloop.index0] == count %}
+          {% assign relative_count = count | times: 100 | divided_by: max_tag_count %}
+          {% assign tag_size = 1 %}
+          {% if relative_count >= 75 %}{% assign tag_size = 4 %}
+          {% elsif relative_count >= 50 %}{% assign tag_size = 3 %}
+          {% elsif relative_count >= 25 %}{% assign tag_size = 2 %}{% endif %}
+          <a class="tag-cloud__link tag-cloud__link--size-{{ tag_size }}" href="#{{ name | url_encode | replace: '+', '%20' }}">
+            <span>{{ name | escape }}</span><span class="tag-cloud__count">{{ count }}</span>
+          </a>
+        {% endif %}
       {% endfor %}
-    </div>
-
-    <div class="tag-sections">
-      {% for count in (1..site.posts.size) reversed %}
-        {% for tag in alphabetical_tags %}
-          {% if tag[1].size == count %}
-            <section class="tag-section" id="{{ tag[0] | escape }}">
-              <h2 class="tag-section__title"><span class="tag-section__hash">#</span> {{ tag[0] }} <span class="tag-section__count">· {{ count }} 篇</span></h2>
-              <ul class="tag-section__posts">
-                {% for post in tag[1] %}
-                  <li class="tag-section__item">
-                    {% if post.link %}
-                      <a href="{{ post.link }}" target="_blank" rel="noopener noreferrer">{{ post.title }}</a>
-                    {% else %}
-                      <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
-                    {% endif %}
-                    <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%Y-%m-%d' }}</time>
-                  </li>
-                {% endfor %}
-              </ul>
-            </section>
-          {% endif %}
-        {% endfor %}
+    {% endfor %}
+  </div>
+  <div class="tag-sections">
+    {% for count in count_levels %}
+      {% for name in display_tags %}
+        {% if tag_counts[forloop.index0] == count %}
+          {% include tag-posts.html label=name %}
+          {% assign ordered = tag_posts | sort: 'date' | reverse %}
+          <section class="tag-section" id="{{ name | escape }}">
+            {% for pair in site.data.catalog.aliases %}
+              {% if pair[1] == name %}<span class="legacy-anchor" id="{{ pair[0] | escape }}" aria-hidden="true"></span>{% endif %}
+            {% endfor %}
+            <h2 class="tag-section__title"><span class="tag-section__hash">#</span> {{ name | escape }} <span class="tag-section__count">· {{ count }} 篇</span></h2>
+            <ul class="tag-section__posts">
+              {% for post in ordered %}
+                <li class="tag-section__item">
+                  {% if post.link %}<a href="{{ post.link | escape }}" target="_blank" rel="noopener noreferrer">{{ post.title | escape }}</a>
+                  {% else %}<a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>{% endif %}
+                  <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%Y-%m-%d' }}</time>
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endif %}
       {% endfor %}
-    </div>
-  {% endif %}
+    {% endfor %}
+  </div>
 </div>

@@ -586,6 +586,6 @@ https://docs.oracle.com/javase/8/docs/api/java/util/regex/Pattern.html
 
 [image-1]:	https://raw.githubusercontent.com/zempty-zhaoxuan/pics/master/escape%5C_character.png
 [image-2]:	https://raw.githubusercontent.com/zempty-zhaoxuan/pics/master/result.png
-[image-3]:	https://raw.githubusercontent.com/zempty-zhaoxuan/pics/master/patternresult.png][image-3
+[image-3]:	https://raw.githubusercontent.com/zempty-zhaoxuan/pics/master/patternresult.png
 [image-4]:	https://raw.githubusercontent.com/zempty-zhaoxuan/pics/master/matcher%5C_result.png
 [image-5]:	https://raw.githubusercontent.com/zempty-zhaoxuan/pics/master/reset%5C_result.png

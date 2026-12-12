@@ -1,14 +1,25 @@
 ---
 layout: null
+sitemap: false
 ---
 [
   {% for post in site.posts %}
+    {% include post-info.html post=post %}
+    {% assign keywords = '' | split: ',' %}
+    {% for pair in site.data.catalog.aliases %}
+      {% if post_labels contains pair[1] %}{% assign keywords = keywords | push: pair[0] %}{% endif %}
+    {% endfor %}
+    {% for series in site.data.catalog.series %}
+      {% if series.paths contains post.path %}{% assign keywords = keywords | push: series.name %}{% endif %}
+    {% endfor %}
     {
-      "title": {{ post.title | default: '' | jsonify }},
+      "title": {{ post.title | jsonify }},
       "url": {{ post.url | relative_url | jsonify }},
       "date": {{ post.date | date: '%Y-%m-%d' | jsonify }},
-      "tags": {{ post.tags | jsonify }},
-      "content": {{ post.content | strip_html | strip_newlines | truncate: 1800, '' | jsonify }}
+      "tags": {{ post_labels | jsonify }},
+      "topic": {{ site.data.catalog.topics[topic_id] | jsonify }},
+      "keywords": {{ keywords | jsonify }},
+      "content": {{ post.excerpt | strip_html | strip_newlines | strip | jsonify }}
     }{% unless forloop.last %},{% endunless %}
   {% endfor %}
   {% if site.posts.size > 0 and site.finance.size > 0 %},{% endif %}

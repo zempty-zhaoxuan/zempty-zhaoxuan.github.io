@@ -1,0 +1,15 @@
+{%- comment -%}Outputs post_labels and topic_id. Keep the order in sync with _tools/catalog.rb.{%- endcomment -%}
+{%- assign post_labels = '' | split: ',' -%}
+{%- for raw_tag in include.post.tags -%}
+  {%- assign label = site.data.catalog.aliases[raw_tag] | default: raw_tag -%}
+  {%- unless post_labels contains label -%}{%- assign post_labels = post_labels | push: label -%}{%- endunless -%}
+{%- endfor -%}
+{%- assign topic_id = include.post.topic -%}
+{%- unless topic_id -%}
+  {%- for rule in site.data.catalog.rules -%}
+    {%- for label in post_labels -%}
+      {%- if rule.tags contains label -%}{%- assign topic_id = rule.topic -%}{%- break -%}{%- endif -%}
+    {%- endfor -%}
+    {%- if topic_id -%}{%- break -%}{%- endif -%}
+  {%- endfor -%}
+{%- endunless -%}

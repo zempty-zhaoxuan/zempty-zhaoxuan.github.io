@@ -1,0 +1,5 @@
+# Local previews contain a copy of every published article.
+/prototype.html
+/.hallmark/
+/pages/.bundle/
+/pages/vendor/

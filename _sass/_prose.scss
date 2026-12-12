@@ -57,3 +57,30 @@
 .entry .footnotes { border-top: 1px solid var(--border); margin-top: var(--space-12); padding-top: var(--space-4); font-size: .85rem; color: var(--text-muted); }
 .page { min-width: 0; }
 .page > h1 { font-size: 2rem; line-height: 1.35; margin: 0 0 var(--space-8); overflow-wrap: anywhere; }
+
+.posts .entry {
+  // Keep closing CJK punctuation within the line box on narrow screens.
+  text-spacing-trim: space-all;
+  font-size: var(--text-prose);
+  line-height: 1.85;
+  max-width: 40em;
+  width: 100%;
+  margin-inline: auto;
+}
+.posts .entry p { margin-bottom: 1.18em; }
+.posts .entry :is(h2,h3,h4) { scroll-margin-top: calc(var(--header-height) + 70px); margin-block: 1.85em .7em; line-height: 1.4; letter-spacing: -.015em; text-wrap: pretty; }
+.posts .entry h2 { font-size: 1.4em; border-bottom: 0; padding: 0; }
+.posts .entry h3 { font-size: 1.16em; }
+.posts .entry h4 { font-size: 1.04em; }
+.posts .entry > :first-child, .posts .entry > .legacy-anchor:first-child + * { margin-top: 0; }
+.posts .table-scroll { max-width: 100%; overflow-x: auto; margin: 1.4em 0; }
+.posts .table-scroll table { display: table; margin: 0; }
+.posts .entry th, .posts .entry td { min-width: 7.25em; vertical-align: top; line-height: 1.7; }
+.posts .entry :is(pre, .table-scroll):focus-visible { outline-offset: -3px; }
+@include wide-post {
+  .posts .entry :is(h2,h3,h4) { scroll-margin-top: calc(var(--header-height) + 24px); }
+}
+@include phone-only {
+  .posts .entry h2 { font-size: 1.28em; }
+  .posts .entry h3 { font-size: 1.1em; }
+}

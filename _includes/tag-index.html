@@ -1,0 +1,15 @@
+{%- assign display_tags = '' | split: ',' -%}
+{%- for entry in site.tags -%}
+  {%- assign raw = entry[0] -%}
+  {%- assign key = site.data.catalog.aliases[raw] | default: raw -%}
+  {%- unless display_tags contains key -%}{%- assign display_tags = display_tags | push: key -%}{%- endunless -%}
+{%- endfor -%}
+{%- assign display_tags = display_tags | sort -%}
+{%- assign tag_counts = '' | split: ',' -%}
+{%- assign max_tag_count = 1 -%}
+{%- for tag_name in display_tags -%}
+  {%- include tag-posts.html label=tag_name -%}
+  {%- assign tag_counts = tag_counts | push: tag_posts.size -%}
+  {%- if tag_posts.size > max_tag_count -%}{%- assign max_tag_count = tag_posts.size -%}{%- endif -%}
+{%- endfor -%}
+{%- assign count_levels = tag_counts | uniq | sort | reverse -%}

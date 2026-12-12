@@ -9,12 +9,13 @@ Personal Chinese-language Jekyll blog ("zempty 笔记") hosted on GitHub Pages a
 ## Key Commands
 
 ### Blog Development
-- **Create new blog post**: `./create_blog_post.sh "English Title"` or `./create_blog_post.sh -d YYYY-MM-DD "English Title"`. The script keeps only `a-z0-9-` in the filename slug, so use an English title for the command, then edit the front matter `title:` to the intended Chinese title.
+- Create a post with `./create_blog_post.sh "中文标题"`. For unattended writing use `./create_blog_post.sh --non-interactive --slug short-english-slug --tags "Java,高并发" --excerpt "一句话摘要" "中文标题"`. See [the author guide](_tools/WRITING.md).
+- List topics, tags and series with `./create_blog_post.sh --list`. Check content with `./create_blog_post.sh --check`, then run `./check_blog.sh` for a temporary Pages build.
 - **Compile SASS**: `./compile_sass.sh` (compiles `style.scss` to `style.css`; uses `sass` on PATH, falls back to `npx sass`)
 - **Local development**: `bundle exec jekyll serve` / `bundle exec jekyll build`
 
 ### Build & Deploy Notes
-- There is no GitHub Actions workflow: GitHub Pages builds the site itself with **Jekyll 3.10** (the `github-pages` gem). The local `Gemfile` pins Jekyll 4.3, so local 4.x builds can pass while Pages fails. Keep templates Jekyll 3.10-compatible and use only Pages-whitelisted plugins (`jekyll-paginate`, `jekyll-sitemap`, `jekyll-feed`).
+- The content-check workflow validates pull requests and pushes to master. GitHub Pages still builds the site with **Jekyll 3.10** (the `github-pages` gem). The local `Gemfile` pins Jekyll 4.3, so local 4.x builds can pass while Pages fails. Keep templates Jekyll 3.10-compatible and use only Pages-whitelisted plugins (`jekyll-paginate`, `jekyll-sitemap`, `jekyll-feed`).
 - `style.scss` has no front matter, so Jekyll does not compile it. The committed `style.css` is what ships: always run `./compile_sass.sh` after editing anything in `_sass/` and commit the regenerated `style.css`.
 - The CSP in `_includes/head.html` includes `upgrade-insecure-requests`, so a plain `http://127.0.0.1` preview of `_site` loads no CSS/JS in some browsers; `jekyll serve` on localhost is unaffected in most browsers, otherwise strip that directive in a throwaway copy.
 - `sw.js` is a kill switch that clears caches and unregisters the old service worker. Do not reintroduce a caching worker.
@@ -22,25 +23,25 @@ Personal Chinese-language Jekyll blog ("zempty 笔记") hosted on GitHub Pages a
 ### Other Utilities
 - **Security check**: `./security-check.sh`
 
-There is no test suite or linter; verify site changes with a local build.
+Run `ruby _tools/test_authoring.rb` for isolated CLI tests and `./check_blog.sh` to validate rendered navigation, search, anchors and course links. Use `./check_blog.sh --browser` for optional offline reading tests with Node.js, `playwright-core` and Chromium. Set `CHROMIUM_PATH` to use an existing executable.
 
 ## Architecture & Structure
 
 ### Content Organization
 - **Posts**: All blog posts are in `_posts/` with naming convention `YYYY-MM-DD-title-in-lowercase.md`
-- **Tags**: Posts are organized by tags only (no categories); `/tags/` and the sidebar sort tags by post count
+- `_data/catalog.yml` controls ordered topic rules, tag aliases and reading sequences. Start with 2–5 canonical tags. An optional `topic` overrides inference. Allowed values are `algorithm`, `development`, `tools` and `essays`.
+- Use `--series git` or `--series binary-search` only for a curated sequence. Review the appended source path in `_data/catalog.yml` and keep the change with the post. The finance collection lives in `_finance`.
 
 ### Theme Structure
-- **Layouts**: `_layouts/` contains `default.html`, `post.html`, `page.html`
-- **Includes**: `_includes/` has modular components (nav, footer, analytics, etc.)
-- **Styling**: `style.scss` imports one partial per area: `_tokens` (light/dark CSS variables, the only place colors are defined), `_base`, `_prose` (article typography), `_layout`, `_sidebar`, `_home`, `_post`, `_search`, `_tags-archive`, `_highlights`, `_giscus`, `_share`. Breakpoint mixins live in `_variables.scss`. Avoid `!important`.
-- **JavaScript**: small, independent, `defer`-loaded scripts in `js/`: `theme-switcher`, `layout` (drawer, focus mode, back-to-top), `search` (⌘K / `/` palette), and post-only `toc`, `reading-progress`, `code-enhancements`, `image-zoom`, `giscus`, `article-sharing`.
+- Layouts in `_layouts/` cover standard pages, posts, topics, series and finance lessons. Components in `_includes/` handle navigation, reading tools and post lists.
+- `style.scss` imports the SCSS partials. Shared palette and typography variables live in `_sass/_tokens.scss`. Breakpoint mixins live in `_sass/_variables.scss`.
+- `js/appearance.js` restores the theme and font size before first paint. Other scripts load with `defer`. Keep the course CSP and avoid analytics on course and saved pages.
 
 ### Key Features
-- Search palette backed by `search.json` and `js/search.js`
-- TOC (sticky on wide screens, collapsible otherwise) for posts with `toc: true`; related posts by shared tags; prev/next cards
-- Responsive layout: 280px sidebar ≥1024px (collapsible "focus mode"), top bar + drawer below
-- Theme follows the system unless the reader picks one; an inline script in `head.html` sets `light-theme`/`dark-theme` on `<html>` before paint, stores the choice in `localStorage.theme`, and fires a `themechange` event
+- The search palette loads `search.json` and requests `search/sections.json` for article text and section links.
+- The sticky header uses a native mobile menu. The most recent post gets the home feature. It accepts an optional `cover_image` filename under `images/` or `illustration: landscape` for a static illustration.
+- Posts with `toc: true` and at least two h2/h3 headings get a linked outline. At 993px and above the outline opens beside the text. Keep the CSS breakpoint in sync with the reading scripts.
+- `theme` and `zempty-font-size` store reader preferences. `js/bookmarks.js` uses article URLs as keys in `zempty-saved-posts-v1`. The local `/saved/` page renders only rows generated by Jekyll. Preserve existing URLs.
 - Giscus commenting system
 - Google Analytics integration
 
@@ -59,7 +60,7 @@ title: "文章标题"
 date: "YYYY-MM-DD"
 toc: true
 excerpt: "简要摘要"
-tags: [tag1, tag2]
+tags: [Java, 高并发]
 comments: true
 author: zempty
 ---
@@ -70,8 +71,8 @@ author: zempty
 ### Blog Post Creation
 - Use the `create_blog_post.sh` script to ensure proper naming and front matter
 - Filename format: `_posts/YYYY-MM-DD-lowercase-english-slug.md`; avoid Chinese characters in the filename
-- Fill in the generated empty excerpt and tags, and put `<!-- more -->` after the introduction
-- Escape or avoid double quotes inside `title` and `excerpt` strings so the YAML front matter remains valid
+- Confirm the excerpt and canonical tags, then put `<!-- more -->` after the introduction
+- Keep generated YAML quoting intact. Preserve the filename when updating an existing article
 - Reuse existing tags with consistent casing before adding new ones
 - Technical posts should have detailed code examples with syntax highlighting
 
@@ -93,6 +94,6 @@ author: zempty
 - Site uses Jekyll pagination (13 posts per page)
 - JetBrains Mono for code; system sans-serif fonts for prose
 - Responsive breakpoints and layout rules are in `_sass/_variables.scss` and `_sass/_layout.scss`
-- Search functionality indexes all posts via `search.json`
+- Search uses `search.json` for metadata and `search/sections.json` for on-demand full text. The latter excludes finance lessons
 - Analytics and commenting systems are configured in `_config.yml`
 - `.claude/agents/blog-reviewer.md` provides a proofreading agent for posts

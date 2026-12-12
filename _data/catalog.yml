@@ -1,0 +1,52 @@
+# 主题页顺序和名称。topic 可在文章头部覆盖默认归类。
+topics:
+  algorithm: 算法
+  development: 开发
+  tools: 工具
+  essays: 随笔
+
+# 按顺序匹配规范标签。未命中时发文检查会提示补充 topic。
+rules:
+  - {topic: essays, tags: [随笔, 学习, 手机拍照, 投资]}
+  - {topic: tools, tags: [Git, IDE, tools, 效率工具, Claude, Cursor, Claude Code, 工作流]}
+  - {topic: algorithm, tags: [算法, LeetCode, 数据结构, 二分查找, 题解, 双指针, 贪心算法]}
+  - {topic: development, tags: [Java, backend, 博客, 开发, 高并发, Spring, Docker]}
+  - {topic: essays, tags: [生活, 思考总结, 阅读, 旅行, 摄影]}
+
+aliases:
+  java: Java
+  leetcode: LeetCode
+  BinarySearch: 二分查找
+  Binary Search: 二分查找
+  DataStructure: 数据结构
+  Data Structure: 数据结构
+  Algorithm: 算法
+  git: Git
+  String: 字符串
+  字符串处理: 字符串
+  Greedy: 贪心算法
+  TwoPointers: 双指针
+  Productivity: 生产力
+
+series:
+  - name: 二分查找
+    slug: binary-search
+    intro: 先读模板与左右边界，再练区间、旋转数组、二分答案和两个数组的中位数。
+    short: 从模板到题解
+    paths:
+      - _posts/2025-08-18-binary-search-comprehensive-guide.md
+      - _posts/2025-04-08-二分查找算法分析.md
+      - _posts/2025-08-26-leetcode-34-search-range-analysis.md
+      - _posts/2025-08-18-leetcode-33-search-in-rotated-sorted-array-analysis.md
+      - _posts/2025-08-26-leetcode-153-find-min-rotated-array-analysis.md
+      - _posts/2025-09-03-leetcode-875-koko-eating-bananas-analysis.md
+      - _posts/2025-09-05-leetcode-1011-capacity-to-ship-packages-within-d-days-.md
+      - _posts/2025-09-01-leetcode-4-median-of-two-sorted-arrays-analysis.md
+  - name: Git 工作流
+    slug: git
+    intro: 先把多个分支同时用起来，再练习撤销更改和管理子模块。
+    short: 日常开发实战
+    paths:
+      - _posts/2025-08-11-git-worktree-practical-guide.md
+      - _posts/2025-08-12-git-restore-reset-revert-complete-guide.md
+      - _posts/2022-03-27-git submodule 用法总结.md

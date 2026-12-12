@@ -18,10 +18,11 @@ document.addEventListener('DOMContentLoaded', function () {
     root.classList.add(theme + '-theme');
 
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = theme === 'dark' ? '#111315' : '#fbfbfa';
+    if (meta) meta.content = theme === 'dark' ? '#0f1715' : '#fcfcf9';
 
     toggles.forEach(function (toggle) {
       const label = theme === 'dark' ? '切换为浅色主题' : '切换为深色主题';
+      toggle.hidden = false;
       toggle.setAttribute('title', label);
       toggle.setAttribute('aria-label', label);
     });

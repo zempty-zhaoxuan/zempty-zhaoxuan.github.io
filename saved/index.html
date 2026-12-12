@@ -1,0 +1,37 @@
+---
+layout: default
+title: 稍后读
+saved_list: true
+sitemap: false
+---
+<section class="saved-page">
+  <div class="saved-header">
+    <h1 class="page-heading" tabindex="-1">稍后读</h1>
+    <button type="button" data-clear-saved hidden>清空列表</button>
+  </div>
+  <p id="saved-info">书签保存在你的浏览器中。</p>
+  <noscript><p>请启用 JavaScript 访问本机书签，也可以直接<a href="{{ '/archive/' | relative_url }}">浏览所有文章</a>。</p></noscript>
+  <div class="saved-empty" hidden>
+    {% include icons.html name='bookmark' %}
+    <h2>还没有保存的文章</h2>
+    <p>在文章标题旁点一下书签，就能留到这里慢慢读。</p>
+    <a href="{{ '/' | relative_url }}">浏览最新文章 {% include icons.html name='arrow' %}</a>
+  </div>
+  <section id="saved-posts" aria-label="已保存的文章" hidden>
+    <h2 class="sr-only">已保存的文章</h2>
+    <div id="saved-items"></div>
+  </section>
+  <template id="post-library">
+    {% for post in site.posts %}{% include post-row.html post=post %}{% endfor %}
+  </template>
+  <dialog id="clear-dialog" class="confirm-box" aria-labelledby="clear-title">
+    <form method="dialog">
+      <h2 id="clear-title">清空稍后读？</h2>
+      <p>将移除这个浏览器保存的全部书签。</p>
+      <div>
+        <button value="cancel" autofocus>取消</button>
+        <button value="clear">确认清空</button>
+      </div>
+    </form>
+  </dialog>
+</section>

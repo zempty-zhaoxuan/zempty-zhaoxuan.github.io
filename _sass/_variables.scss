@@ -1,6 +1,6 @@
 $phone-max: 767px;
 $tablet-max: 1023px;
-$toc-min: 1280px;
+$toc-min: 993px;
 
 @mixin phone-only {
   @media (max-width: $phone-max) { @content; }
