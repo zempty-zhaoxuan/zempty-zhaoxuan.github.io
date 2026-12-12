@@ -1,0 +1,17 @@
+---
+layout: default
+---
+<article class="finance-course" data-lesson="{{ page.lesson_key }}">
+  <header class="fc-lesson-head">
+    <small><a href="{{ '/finance/' | relative_url }}">← 财商课</a>　/　模块 {{ page.module_no }} · {{ page.module_title | escape }}　/　{{ page.lesson_key }}</small>
+    {% assign headline = page.question | default: page.title | split: '，' %}
+    <h1>{% for part in headline %}<span>{{ part | escape }}{% unless forloop.last %}，{% endunless %}</span>{% endfor %}</h1>
+    {% if page.question %}<p>{{ page.title | escape }}</p>{% endif %}
+    <p class="fc-dim">{{ page.level }} · {{ page.kind }}　/　阅读约 {{ page.minutes }} 分钟　/　动手约 {{ page.practice }} 分钟</p>
+    <nav aria-label="本课速览">
+      {% for link in page.shortcuts %}<a class="fc-pill" href="#{{ link.id }}">{{ link.text | escape }}</a>{% endfor %}
+    </nav>
+  </header>
+  {{ content }}
+  {% include finance/lesson-nav.html %}
+</article>

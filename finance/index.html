@@ -1,0 +1,53 @@
+---
+layout: default
+finance_index: true
+title: 财商系统课
+summary: 从第一张预算表到自己的投资计划。按四个阶段、十二个模块学习，边读边算。
+permalink: /finance/
+---
+{% assign lessons = site.finance | sort: 'lesson_no' %}
+{% assign first_lesson = lessons | first %}
+{% assign latest = lessons | last %}
+<div class="finance-course">
+  <header class="fc-cover">
+    <small>财商手册　/　全 {{ site.data.finance_map.size }} 阶段 · 12 模块 · 104 课</small>
+    <h1>财商系统课</h1>
+    <p>从第一张预算表，到自己的投资计划。</p>
+    {% if first_lesson %}<a class="fc-pill" href="{{ first_lesson.url | relative_url }}">从第一课开始　→</a>{% endif %}
+    {% if lessons.size > 1 %}<a class="fc-latest" href="{{ latest.url | relative_url }}">最新一课 · {{ latest.lesson_key }}</a>{% endif %}
+    <svg class="fc-scene" viewBox="0 0 315 220" fill="none" aria-hidden="true">
+      <circle cx="209" cy="81" r="42" fill="#f2d49b"/>
+      <path d="M0 220Q51 156 102 110T198 119T315 94V220H0" fill="#28645c"/>
+      <path d="M0 220Q55 124 142 151T315 104V220H0" fill="#448378"/>
+      <path d="M0 220Q115 213 201 164T315 148V220" fill="#78aa92"/>
+      <path d="M114 220Q253 151 184 147T168 124Q147 150 197 145T164 220" fill="#fbedd0"/>
+      <path d="M99 60q9-3 15 4 3-8 13-9m-8-15q7-2 11 3 4-6 11-7" stroke="#dfebdd" stroke-width="1.8"/>
+    </svg>
+  </header>
+  {% if first_lesson %}
+  <section class="fc-start">
+    <small>先试一题　/　{{ first_lesson.lesson_key }}</small>
+    <h2>{{ first_lesson.question | escape }}</h2>
+    <p>{{ first_lesson.summary | escape }}</p>
+    {% if first_lesson.widget == 'gap' %}<a href="{{ first_lesson.url | relative_url }}#sheet">试算两档生活预算 →</a>{% endif %}
+  </section>
+  {% endif %}
+  <div class="fc-map-title"><h2>课程目录</h2><span>可读 {{ lessons.size }} / 104 课</span></div>
+  {% for stage in site.data.finance_map %}
+    <details class="fc-stage"{% if forloop.first or latest.stage == forloop.index %} open{% endif %}>
+      <summary><span class="fc-num">0{{ forloop.index }}</span><span>{{ stage.title | escape }}<small>{{ stage.span }}</small></span></summary>
+      {% for unit in stage.modules %}
+        {% assign entries = lessons | where: 'module_no', unit.num %}
+        <div class="fc-unit">
+          <h3>模块 {{ unit.num }} · {{ unit.title | escape }}</h3>
+          {% for item in entries %}
+            <a class="fc-line" href="{{ item.url | relative_url }}">
+              <b>{{ item.lesson_key }}</b><span>{{ item.title | escape }}<small>{{ item.level }} · 阅读 {{ item.minutes }} 分钟{% if item.widget == 'gap' %} · 互动计算器{% endif %}</small></span><span aria-hidden="true">→</span>
+            </a>
+          {% else %}<span class="fc-dim">{{ unit.span }} · 待更新</span>{% endfor %}
+        </div>
+      {% endfor %}
+    </details>
+  {% endfor %}
+  <p class="fc-dim">按课号循序学习，也可以从站内搜索直接查找主题。课程仅供学习，不构成投资建议。</p>
+</div>

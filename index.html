@@ -40,6 +40,13 @@ layout: default
       {% endif %}
     {% endif %}
 
+    {% if paginator.page == 1 and site.finance.size > 0 %}
+      {% assign latest_lesson = site.finance | sort: 'lesson_no' | last %}
+      <aside class="finance-teaser" aria-label="财商课">
+        <a href="{{ '/finance/' | relative_url }}">{% include icons.html name='book' %} 财商课</a>
+        <a href="{{ latest_lesson.url | relative_url }}">{{ latest_lesson.lesson_key }} · {{ latest_lesson.title | escape }} →</a>
+      </aside>
+    {% endif %}
     <div class="post-list">
       {% for post in paginator.posts %}
         {% assign is_featured = false %}
